@@ -2270,19 +2270,28 @@ body::after {
   min-width: 0;
 }
 
-.event-landmark {
-  position: relative;
-  z-index: 1;
+.event-backdrop--big-ben {
   display: flex;
-  width: clamp(150px, 20vw, 290px);
-  justify-content: center;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 clamp(26px, 5vw, 64px);
   color: var(--lav);
+  opacity: 0.4;
 }
 
-.event-landmark svg {
+.event-backdrop-mark {
+  display: flex;
+  width: auto;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  margin-right: clamp(10px, 2vw, 24px);
+}
+
+.event-backdrop--big-ben svg {
   display: block;
   width: auto;
-  height: clamp(160px, 32vh, 300px);
+  height: 100%;
   max-width: 100%;
 }
 
@@ -3256,12 +3265,17 @@ body.is-paused .mode-orb {
     font-size: clamp(62px, 17vw, 96px);
   }
 
-  .event-landmark {
-    width: 100%;
+  .event-backdrop--big-ben {
+    align-items: flex-start;
+    justify-content: flex-end;
+    padding: 24px 22px 26px;
   }
 
-  .event-landmark svg {
-    height: clamp(100px, 22vh, 180px);
+  .event-backdrop-mark {
+    width: auto;
+    height: 100%;
+    align-items: flex-start;
+    margin-right: 8px;
   }
 
   .event-text {

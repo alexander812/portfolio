@@ -922,6 +922,19 @@ const pinNoteScreenshot = `${basePath}/images/pin-note-demo.png`;
     return cityPhotoBackdrop(londonSketch, 'london');
   }
 
+  // Big Ben sits behind the year, so it never adds height to the card.
+  function londonInternshipBackdrop() {
+    return `<div class="event-backdrop event-backdrop--big-ben" aria-hidden="true">
+      <div class="event-backdrop-mark">
+        <svg viewBox="390 30 78 430" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+          <path d="M402 444V183h54v261M397 183h64l-6-28h-52ZM406 155l7-31h33l7 31M415 124V96h28v28m-26-28 12-41 12 41m-12-41V40M398 250h62M402 269h54M402 410h54"/>
+          <circle cx="429" cy="215" r="20"/><circle cx="429" cy="215" r="16" opacity=".65"/>
+          <path d="M429 215v-12m0 12 9 5M410 281v112m10-112v112m18-112v112m10-112v112M421 108v10m8-10v10m8-10v10" opacity=".65" stroke-width="1"/>
+        </svg>
+      </div>
+    </div>`;
+  }
+
   function spbLondonBackdrop() {
     return cityBackdropShell(`
       ${spbSkyline(20, 406, 0.82, '188,164,255')}
@@ -945,6 +958,7 @@ const pinNoteScreenshot = `${basePath}/images/pin-note-demo.png`;
     if (eventId === '2015-07') return languagesBackdrop();
     if (eventId === '2009-03') return germanCmsBackdrop();
     if (eventId === '2008-03') return londonTMobileBackdrop();
+    if (eventId === '2007-06') return londonInternshipBackdrop();
     if (eventId === '2006-12') return spbTMobileBackdrop();
     return '';
   }
@@ -979,13 +993,7 @@ const pinNoteScreenshot = `${basePath}/images/pin-note-demo.png`;
             </g>
           </svg>` : ''}
           <div class="event-card">
-            ${event.id === '2007-06'
-              ? `<div class="event-landmark" aria-hidden="true"><svg viewBox="390 30 78 430" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" focusable="false">
-                  <path d="M402 444V183h54v261M397 183h64l-6-28h-52ZM406 155l7-31h33l7 31M415 124V96h28v28m-26-28 12-41 12 41m-12-41V40M398 250h62M402 269h54M402 410h54"/>
-                  <circle cx="429" cy="215" r="20"/><circle cx="429" cy="215" r="16" opacity=".65"/>
-                  <path d="M429 215v-12m0 12 9 5M410 281v112m10-112v112m18-112v112m10-112v112M421 108v10m8-10v10m8-10v10" opacity=".65" stroke-width="1"/>
-                </svg></div>`
-              : `<div class="event-year">${event.year}</div>`}
+            <div class="event-year">${event.year}</div>
             <div class="event-body">
               <div class="event-kicker">${escapeHtml(event.month)} · ${escapeHtml(event.type)}</div>
               ${company}
