@@ -150,6 +150,7 @@ const pinNoteScreenshot = `${basePath}/images/pin-note-demo.png`;
     {
       id: 'expectations',
       year: 2027,
+      menuYear: false,
       tone: 'rgba(255, 122, 217, 0.075)',
       episodes: [
         { number: '01', figure: '30', bare: true },
@@ -1123,7 +1124,7 @@ const pinNoteScreenshot = `${basePath}/images/pin-note-demo.png`;
       const target = chapter ? `data-menu-year="${chapter.id}"` : 'data-menu-hobbies';
       return `
         <button class="menu-item" type="button" ${target}>
-          <span class="menu-year">${chapter?.year ?? ''}</span>
+          <span class="menu-year">${chapter?.menuYear === false ? '' : chapter?.year ?? ''}</span>
           <span class="menu-name">${escapeHtml(chapter?.title ?? entry.label)}</span>
           <span class="menu-arrow" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2 6h7M6.2 2.8 9.4 6 6.2 9.2" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         </button>`;
@@ -8734,6 +8735,7 @@ const pinNoteScreenshot = `${basePath}/images/pin-note-demo.png`;
       if (element) element.inert = true;
     });
     dialog.scrollTop = 0;
+    menuList.scrollTop = 0;
     requestAnimationFrame(() => {
       modal.classList.add('is-open');
       if (!reduceMotion) {
@@ -8790,10 +8792,6 @@ const pinNoteScreenshot = `${basePath}/images/pin-note-demo.png`;
   menuButton.addEventListener('click', openMenu);
   $('#menuClose').addEventListener('click', () => closeMenu());
   $('.modal-backdrop', modal).addEventListener('click', () => closeMenu());
-  $('#menuHome').addEventListener('click', () => {
-    closeMenu();
-    jumpToT(0);
-  });
 
   menuList.addEventListener('click', (event) => {
     const button = event.target.closest('[data-menu-year], [data-menu-hobbies]');

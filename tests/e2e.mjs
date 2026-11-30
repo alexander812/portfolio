@@ -187,7 +187,7 @@ async function makePage(options = {}) {
       hidden: document.querySelector('#menuModal').hidden,
     };
   });
-  check(menu.items.length === 9 && menu.items[0].startsWith('2026') && menu.items[6].startsWith('2006') && menu.items[7] === 'Как я отдыхаю от компьютера' && menu.items[8].startsWith('2027'), 'меню: раздел об отдыхе перед ожиданиями', menu.items.join(' | '));
+  check(menu.items.length === 9 && menu.items[0].startsWith('2026') && menu.items[6].startsWith('2006') && menu.items[7] === 'Как я отдыхаю от компьютера' && menu.items[8] === 'Мои ожидания', 'меню: раздел об отдыхе перед ожиданиями, у ожиданий без года', menu.items.join(' | '));
   check(menu.active === 'menuClose' && menu.inert, 'меню: фокус в диалоге, фон inert');
   check(menu.before === menu.after, 'меню: прокрутка не сбивается', `${menu.before} / ${menu.after}`);
   check(menu.focusReturned === 'menuBtn' && menu.hidden, 'меню: фокус возвращён, диалог скрыт');

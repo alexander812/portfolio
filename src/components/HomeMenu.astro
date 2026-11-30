@@ -12,7 +12,6 @@ const { site, navigation } = getMessages(locale);
   <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="menuTitle" aria-describedby="menuDesc">
     <header class="dialog-head">
       <div>
-        <span class="eyebrow">{navigation.menuLabel}</span>
         <h2 id="menuTitle">{navigation.menuTitle}</h2>
         <p class="sr-only" id="menuDesc">{navigation.menuHint}</p>
       </div>
@@ -21,12 +20,5 @@ const { site, navigation } = getMessages(locale);
       </button>
     </header>
     <div class="menu-list" id="menuList"></div>
-    <footer class="dialog-foot">
-      <button class="text-btn" id="menuHome" type="button">
-        <span class="text-btn-icon" aria-hidden="true">↖</span>
-        {site.backToStart}
-      </button>
-      <span class="dialog-note">2006 — 2027 · {site.scope}</span>
-    </footer>
   </section>
 </div>

@@ -2589,7 +2589,7 @@ body::after {
     linear-gradient(155deg, #151823 0%, #090c15 78%);
   box-shadow: 0 50px 160px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.07);
   opacity: 0;
-  overflow: auto;
+  overflow: hidden;
   transform: translateY(22px) scale(0.982);
   transition: opacity 0.32s ease, transform 0.42s var(--ease);
 }
@@ -2614,6 +2614,7 @@ body::after {
 
 .dialog-head {
   display: flex;
+  flex: 0 0 auto;
   align-items: flex-start;
   justify-content: space-between;
   gap: 24px;
@@ -2665,8 +2666,12 @@ body::after {
 
 .menu-list {
   display: flex;
-  flex-shrink: 0;
+  min-height: 0;
+  flex: 0 1 auto;
   flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   border-top: 1px solid var(--line-soft);
 }
 
