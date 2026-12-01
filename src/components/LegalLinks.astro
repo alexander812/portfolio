@@ -1,0 +1,19 @@
+---
+import { legalPath, type LegalSection, type LocaleProps } from '../i18n';
+import { legalCopy } from '../data/legal';
+type Props = LocaleProps;
+const { locale } = Astro.props;
+const copy = legalCopy[locale];
+const sections: LegalSection[] = ['privacy', 'cookies', 'legal'];
+---
+
+<nav class="legal-links" aria-label={copy.navigation}>
+  {sections.map((section) => <a href={legalPath(locale, section)}>{copy.labels[section]}</a>)}
+</nav>
+
+<style>
+  .legal-links { display: flex; flex-wrap: wrap; gap: 8px 20px; padding-top: 18px; }
+  a { color: #d4d0e2; font-size: 14px; line-height: 1.6; text-underline-offset: 4px; }
+  a:hover { color: #ddd1ff; }
+  a:focus-visible { outline: 2px solid #bca4ff; outline-offset: 4px; }
+</style>

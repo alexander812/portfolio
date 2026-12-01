@@ -25,7 +25,7 @@ async function getFreePort() {
 const port = Number(process.env.PORT ?? (await getFreePort()));
 const baseUrl = `http://localhost:${port}${astroConfig.base ?? '/'}`;
 
-const server = spawn(astro, ['preview', '--port', String(port)], {
+const server = spawn(astro, ['preview', '--ignore-lock', '--port', String(port)], {
   cwd: root,
   stdio: ['ignore', 'pipe', 'pipe'],
 });
@@ -64,7 +64,7 @@ async function waitForServer() {
   throw new Error(`Astro preview did not start on ${baseUrl}\n${serverOutput}`);
 }
 
-const tests = ['e2e.mjs', 'interactions.mjs', 'contact-ui.mjs'];
+const tests = ['e2e.mjs', 'interactions.mjs', 'contact-ui.mjs', 'legal-ui.mjs'];
 
 try {
   await waitForServer();

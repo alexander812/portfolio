@@ -1,5 +1,6 @@
 ---
 import { getMessages, type LocaleProps } from '../i18n';
+import LegalLinks from './LegalLinks.astro';
 
 type Props = LocaleProps;
 
@@ -20,5 +21,6 @@ const { site, navigation } = getMessages(locale);
       </button>
     </header>
     <div class="menu-list" id="menuList"></div>
+    <LegalLinks locale={locale} />
   </section>
 </div>

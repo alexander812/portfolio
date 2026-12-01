@@ -1,16 +1,16 @@
 ---
-import { getMessages, localePath, locales, type LocaleProps } from '../i18n';
+import { getMessages, legalPath, localePath, locales, type LegalSection, type LocaleProps } from '../i18n';
 
-type Props = LocaleProps;
+type Props = LocaleProps & { section?: LegalSection };
 
-const { locale } = Astro.props;
+const { locale, section } = Astro.props;
 const names = { en: 'English', ru: 'Русский' };
 ---
 
 <nav class="language-switcher" aria-label={getMessages(locale).site.language}>
   {locales.map((option) => (
     <a
-      href={localePath(option)}
+      href={section ? legalPath(option, section) : localePath(option)}
       hreflang={option}
       lang={option}
       aria-label={names[option]}

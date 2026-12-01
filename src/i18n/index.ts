@@ -21,6 +21,12 @@ export function localePath(locale: Locale) {
   return locale === defaultLocale ? `${basePath}/` : `${basePath}/${locale}`;
 }
 
+export type LegalSection = 'privacy' | 'cookies' | 'legal';
+
+export function legalPath(locale: Locale, section: LegalSection) {
+  return `${localePath(locale).replace(/\/$/, '')}/${section}`;
+}
+
 export function formatMessage(message: string, values: Record<string, string | number>) {
   return message.replace(/\{(\w+)\}/g, (placeholder, key) => String(values[key] ?? placeholder));
 }

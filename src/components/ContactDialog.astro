@@ -1,15 +1,14 @@
 ---
 import { getMessages, type LocaleProps } from '../i18n';
-const apiUrl = import.meta.env.PUBLIC_CONTACT_API_URL || '';
-const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
+import { siteOwner } from '../config/site';
+import LegalLinks from './LegalLinks.astro';
 
 type Props = LocaleProps;
-
 const { locale } = Astro.props;
 const { site, contact } = getMessages(locale);
 ---
 
-<dialog class="contact-dialog" id="contactDialog" aria-labelledby="contactTitle" aria-describedby="contactIntro">
+<dialog class="contact-dialog" id="contactDialog" aria-labelledby="contactTitle" aria-describedby="contactIntro contactDisclosure">
   <div class="contact-dialog-inner">
     <button class="profile-dialog-close" id="contactClose" type="button" aria-label={contact.close} title={site.close}>
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path></svg>
@@ -17,26 +16,18 @@ const { site, contact } = getMessages(locale);
     <span class="contact-eyebrow">{contact.eyebrow}</span>
     <h2 id="contactTitle">{contact.title}</h2>
     <p class="contact-intro" id="contactIntro">{contact.intro}</p>
-    <form id="contactForm" action={apiUrl || '#'} method="post">
-      <label class="contact-field">
-        <span>{contact.name}</span>
-        <input name="name" type="text" autocomplete="name" maxlength="80" placeholder={contact.namePlaceholder} />
-      </label>
-      <label class="contact-field">
-        <span>{contact.replyTo} <em>*</em></span>
-        <input name="replyTo" type="text" autocomplete="email" maxlength="200" required placeholder={contact.replyToPlaceholder} />
-      </label>
-      <label class="contact-field">
-        <span>{contact.message} <em>*</em></span>
-        <textarea name="message" rows="4" minlength="10" maxlength="3000" required placeholder={contact.messagePlaceholder}></textarea>
-      </label>
-      <div class="contact-trap" aria-hidden="true">
-        <label>{contact.website} <input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
-      </div>
-      {turnstileSiteKey && <div class="contact-turnstile" id="contactTurnstile" data-sitekey={turnstileSiteKey}></div>}
-      <p class="contact-status" id="contactStatus" role="status" aria-live="polite"></p>
-      <button class="contact-submit" id="contactSubmit" type="submit">{contact.send} <span aria-hidden="true">↗</span></button>
-    </form>
-    <p class="contact-alternative">{contact.email} <a href="mailto:a.s.smirnoff@gmail.com">a.s.smirnoff@gmail.com</a></p>
+    <p class="contact-disclosure" id="contactDisclosure">{contact.disclosure}</p>
+    <a class="contact-telegram" id="contactTelegram" href={siteOwner.telegramUrl} target="_blank" rel="noopener noreferrer">{contact.telegramLabel}</a>
+    <p class="contact-notice">{contact.dataNotice}</p>
+    <p class="contact-alternative">{contact.email} <a href={`mailto:${siteOwner.email}`}>{siteOwner.email}</a></p>
+    <LegalLinks locale={locale} />
   </div>
 </dialog>
+
+<style>
+  .contact-disclosure { margin: 0 0 20px; padding: 14px 16px; border: 1px solid #61516e; border-radius: 12px; background: #272030; color: #f7f5ff; font-size: 14px; line-height: 1.65; }
+  .contact-telegram { display: inline-flex; justify-content: center; width: 100%; padding: 16px 20px; margin-bottom: 20px; border-radius: 14px; background: #bca4ff; color: #110d1c; font-size: 17px; font-weight: 650; text-align: center; text-decoration: none; }
+  .contact-telegram:hover { background: #ddd1ff; }
+  .contact-notice { color: #d4d0e2; font-size: 14px; line-height: 1.65; }
+  a:focus-visible { outline: 2px solid #bca4ff; outline-offset: 5px; }
+</style>

@@ -1,74 +1,13 @@
-import { getLocale, getMessages, type Locale } from '../i18n';
-
-const locale = getLocale(document.documentElement.lang);
-const { contact } = getMessages(locale);
-
-interface TurnstileWindow extends Window {
-  turnstile?: {
-    render: (container: HTMLElement, options: { sitekey: string; action: string; theme: string; language: Locale }) => string;
-    getResponse: (widgetId: string) => string;
-    reset: (widgetId: string) => void;
-  };
-}
-
 const dialog = document.querySelector<HTMLDialogElement>('#contactDialog');
-const form = document.querySelector<HTMLFormElement>('#contactForm');
-const contactStatus = document.querySelector<HTMLElement>('#contactStatus');
-const submit = document.querySelector<HTMLButtonElement>('#contactSubmit');
-const widget = document.querySelector<HTMLElement>('#contactTurnstile');
 
-if (dialog && form && contactStatus && submit) {
+if (dialog) {
   let lastTrigger: HTMLElement | null = null;
-  let widgetId: string | null = null;
-  let widgetPromise: Promise<void> | null = null;
-  const turnstileWindow = window as TurnstileWindow;
-
-  function ensureWidget(): Promise<void> {
-    if (!widget) return Promise.resolve();
-    if (widgetId && turnstileWindow.turnstile) {
-      turnstileWindow.turnstile.reset(widgetId);
-      return Promise.resolve();
-    }
-    if (widgetPromise) return widgetPromise;
-
-    widgetPromise = new Promise<void>((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-      script.async = true;
-      script.onload = () => {
-        if (!turnstileWindow.turnstile || !widget.dataset.sitekey) {
-          reject(new Error('Turnstile unavailable'));
-          return;
-        }
-        widgetId = turnstileWindow.turnstile.render(widget, {
-          sitekey: widget.dataset.sitekey,
-          action: 'contact',
-          theme: 'dark',
-          language: locale,
-        });
-        resolve();
-      };
-      script.onerror = () => {
-        script.remove();
-        reject(new Error('Turnstile unavailable'));
-      };
-      document.head.append(script);
-    }).catch((error) => {
-      widgetPromise = null;
-      throw error;
-    });
-    return widgetPromise;
-  }
 
   document.querySelectorAll<HTMLElement>('[data-open-contact]').forEach((trigger) => {
     trigger.addEventListener('click', () => {
       lastTrigger = trigger;
-      contactStatus.textContent = '';
       dialog.showModal();
-      dialog.querySelector<HTMLInputElement>('[name="name"]')?.focus();
-      void ensureWidget().catch(() => {
-        contactStatus.textContent = contact.widgetFailed;
-      });
+      dialog.querySelector<HTMLAnchorElement>('#contactTelegram')?.focus({ preventScroll: true });
     });
   });
 
@@ -84,58 +23,4 @@ if (dialog && form && contactStatus && submit) {
     dialog.addEventListener(type, (event) => event.stopPropagation(), { passive: true });
   }
   dialog.addEventListener('close', () => lastTrigger?.focus({ preventScroll: true }));
-
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    if (!form.reportValidity() || submit.disabled) return;
-
-    const apiUrl = form.getAttribute('action');
-    if (!apiUrl || apiUrl === '#') {
-      contactStatus.textContent = contact.unavailable;
-      return;
-    }
-
-    const data = new FormData(form);
-    const token = widgetId ? turnstileWindow.turnstile?.getResponse(widgetId) : '';
-    if (!token) {
-      contactStatus.textContent = contact.waitingForVerification;
-      return;
-    }
-
-    submit.disabled = true;
-    contactStatus.textContent = contact.sending;
-
-    try {
-      const response = await fetch(apiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: data.get('name'),
-          replyTo: data.get('replyTo'),
-          message: data.get('message'),
-          website: data.get('website'),
-          turnstileToken: token,
-        }),
-      });
-
-      if (!response.ok) {
-        contactStatus.textContent = response.status === 429
-          ? contact.rateLimited
-          : response.status === 403
-            ? contact.verificationFailed
-            : contact.sendFailed;
-        if (widgetId) turnstileWindow.turnstile?.reset(widgetId);
-        return;
-      }
-
-      form.reset();
-      if (widgetId) turnstileWindow.turnstile?.reset(widgetId);
-      contactStatus.textContent = contact.sent;
-    } catch {
-      contactStatus.textContent = contact.networkError;
-      if (widgetId) turnstileWindow.turnstile?.reset(widgetId);
-    } finally {
-      submit.disabled = false;
-    }
-  });
 }

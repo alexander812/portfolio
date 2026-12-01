@@ -43,8 +43,10 @@ jobs:
         env:
           GITHUB_PAGES_ORIGIN: ${{ steps.pages.outputs.origin }}
           GITHUB_PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
-          PUBLIC_CONTACT_API_URL: ${{ vars.PUBLIC_CONTACT_API_URL }}
-          PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
+          SITE_OPERATOR_NAME_RU: ${{ vars.SITE_OPERATOR_NAME_RU }}
+          SITE_OPERATOR_NAME_EN: ${{ vars.SITE_OPERATOR_NAME_EN }}
+          SITE_OPERATOR_POSTAL_ADDRESS: ${{ vars.SITE_OPERATOR_POSTAL_ADDRESS }}
+          SITE_CONTACT_EMAIL: ${{ vars.SITE_CONTACT_EMAIL }}
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5

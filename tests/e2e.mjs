@@ -530,14 +530,14 @@ async function makePage(options = {}) {
   await page.goto(englishUrl);
   await page.locator('.hud-top [hreflang="ru"]').click();
   await page.waitForURL(russianUrl);
-  check(await page.evaluate(() => localStorage.getItem('portfolio.locale')) === 'ru', 'ручной выбор русского тоже сохраняется');
+  check(await page.evaluate(() => sessionStorage.getItem('portfolio.locale')) === 'ru', 'ручной выбор русского тоже сохраняется');
   await context.close();
 }
 
 {
   const context = await browser.newContext({ locale: 'ru-RU' });
   const page = await context.newPage();
-  await page.addInitScript(() => Object.defineProperty(window, 'localStorage', {
+  await page.addInitScript(() => Object.defineProperty(window, 'sessionStorage', {
     get() { throw new DOMException('Storage unavailable', 'SecurityError'); },
   }));
   await page.goto(englishUrl);

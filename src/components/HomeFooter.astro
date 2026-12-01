@@ -1,5 +1,6 @@
 ---
-import { getMessages, type LocaleProps } from '../i18n';
+import { getMessages, legalPath, type LocaleProps } from '../i18n';
+import { legalCopy } from '../data/legal';
 
 type Props = LocaleProps;
 
@@ -19,6 +20,7 @@ const { site, navigation } = getMessages(locale);
   </div>
 
   <div class="nav-actions">
+    <a class="footer-privacy" href={legalPath(locale, 'privacy')} aria-label={legalCopy[locale].labels.privacy}>{legalCopy[locale].shortPrivacy}</a>
     <button class="round-btn home-btn" id="homeBtn" type="button" aria-label={site.backToAtlasStart} title={site.backToAtlasStart}>
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.6 3.4 8.3v8.1h5v-5h3.2v5h5V8.3L10 2.6Z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"></path></svg>
     </button>
@@ -30,3 +32,9 @@ const { site, navigation } = getMessages(locale);
     </button>
   </div>
 </footer>
+
+<style>
+  .footer-privacy { padding: 6px; color: #d4d0e2; font-size: 14px; text-underline-offset: 4px; }
+  .footer-privacy:hover { color: #ddd1ff; }
+  .footer-privacy:focus-visible { outline: 2px solid #bca4ff; outline-offset: 2px; }
+</style>

@@ -3,6 +3,8 @@ import { getMessages, type LocaleProps } from '../i18n';
 import HomeHobbies from './HomeHobbies.astro';
 import LanguageSwitcher from './LanguageSwitcher.astro';
 import ResumeDownload from './ResumeDownload.astro';
+import LegalLinks from './LegalLinks.astro';
+import { siteOwner } from '../config/site';
 
 type Props = LocaleProps;
 
@@ -51,6 +53,10 @@ const workPreferences = expectations.episodes['01'];
       </section>
     </div>
     <p class="nojs-final">{site.noJsHint}</p>
+    <p><a href={siteOwner.telegramUrl} target="_blank" rel="noopener noreferrer">{getMessages(locale).contact.telegramLabel}</a></p>
+    <p>{getMessages(locale).contact.disclosure}</p>
+    <p><a href={`mailto:${siteOwner.email}`}>{siteOwner.email}</a></p>
+    <LegalLinks locale={locale} />
   </main>
 </div>
 

@@ -1,16 +1,22 @@
 ---
-import { defaultLocale, localePath, locales, type LocaleProps } from '../i18n';
+import { defaultLocale, legalPath, localePath, locales, type LegalSection, type LocaleProps } from '../i18n';
 
-type Props = LocaleProps;
+type Props = LocaleProps & { section?: LegalSection; redirect?: boolean };
 
-const { locale } = Astro.props;
-const paths = Object.fromEntries(locales.map((option) => [option, localePath(option)]));
+const { locale, section, redirect = true } = Astro.props;
+const paths = Object.fromEntries(locales.map((option) => [option, section ? legalPath(option, section) : localePath(option)]));
 ---
 
-<script define:vars={{ locale, defaultLocale, locales, paths }}>
+<script define:vars={{ locale, defaultLocale, locales, paths, redirect }}>
   (() => {
     const preferenceKey = 'portfolio.locale';
     const current = new URL(window.location.href);
+
+    try {
+      localStorage.removeItem(preferenceKey);
+    } catch {
+      // Remove only this site's legacy persistent language preference when possible.
+    }
 
     document.addEventListener('click', (event) => {
       if (event.defaultPrevented || !(event.target instanceof Element)) return;
@@ -23,7 +29,7 @@ const paths = Object.fromEntries(locales.map((option) => [option, localePath(opt
       destination.hash = window.location.hash;
       if (destination.searchParams.has('lang')) destination.searchParams.delete('lang');
       try {
-        localStorage.setItem(preferenceKey, choice);
+        sessionStorage.setItem(preferenceKey, choice);
       } catch {
         // Keep the explicit choice when storage is unavailable on the default route.
         if (choice === defaultLocale) destination.searchParams.set('lang', choice);
@@ -31,11 +37,11 @@ const paths = Object.fromEntries(locales.map((option) => [option, localePath(opt
       link.href = destination.href;
     });
 
-    if (locale !== defaultLocale || current.searchParams.get('lang') === defaultLocale) return;
+    if (!redirect || locale !== defaultLocale || current.searchParams.get('lang') === defaultLocale) return;
 
     let preferred;
     try {
-      preferred = localStorage.getItem(preferenceKey);
+      preferred = sessionStorage.getItem(preferenceKey);
     } catch {
       // Browser language detection also works without storage.
     }

@@ -1,51 +1,47 @@
 # Орбиты опыта
 
-Статический сайт на Astro. Форма «Связаться» отправляет сообщения через отдельный Cloudflare Worker в личный чат Telegram. Токен бота и ID чата не попадают в `dist`.
+Статический сайт на Astro с русской и английской версиями. Для связи используется обычная ссылка на [@cflorum_portfolio_bot](https://t.me/cflorum_portfolio_bot) и прямой email. Полей для отправки обращения на сайте, Telegram-виджета и Turnstile в клиентском коде нет.
 
-## Подключение формы
+## Юридические страницы
 
-1. Создайте бота через [@BotFather](https://t.me/BotFather) командой `/newbot`. Сохраните выданный токен только у себя. Откройте созданного бота в Telegram и нажмите **Start**.
-2. Узнайте ID личного чата: в терминале из корня проекта запустите команду ниже. Она попросит токен отдельным скрытым вводом и выведет только ID личных чатов. Это число, а не username. Если чатов нет, напишите боту `/start` или другое сообщение и повторите команду.
+- `/privacy`, `/ru/privacy` — политика обработки данных;
+- `/cookies`, `/ru/cookies` — хранение языковой настройки и её сброс;
+- `/legal`, `/ru/legal` — сведения о владельце.
 
-   ```bash
-   node scripts/get-telegram-chat-id.mjs
-   ```
+Страницы читаются без JavaScript. Ссылки доступны из контактов, меню, нижней панели и текстовой версии. Выбор языка хранится в `sessionStorage` в рамках сеанса вкладки; прежний ключ `portfolio.locale` в `localStorage` удаляется.
 
-3. После публикации сайта создайте виджет [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/get-started/) для его домена. Сохраните публичный sitekey и секретный ключ.
-4. Worker уже развёрнут по адресу `https://portfolio-contact.a-s-smirnoff.workers.dev/contact`. В нём настроено ограничение частоты запросов. Откройте Cloudflare → Workers & Pages → `portfolio-contact` → Settings → Runtime variables and secrets. Добавьте три значения типа **Secret** и одно значение типа **Variable**. Для `ALLOWED_ORIGIN` укажите `https://carpeflorem.dev` без завершающего `/`.
+Известные публичные данные владельца заданы в `src/config/site.ts`. Для сборки можно задать:
 
-   - `TELEGRAM_BOT_TOKEN` — токен от BotFather;
-   - `TELEGRAM_CHAT_ID` — числовой ID вашего личного чата;
-   - `TURNSTILE_SECRET_KEY` — секретный ключ виджета;
-   - `ALLOWED_ORIGIN` — origin сайта, тип **Variable**.
+- `SITE_OPERATOR_NAME_RU` и `SITE_OPERATOR_NAME_EN` — подтверждённое полное имя/наименование;
+- `SITE_OPERATOR_POSTAL_ADDRESS` — почтовый адрес для обращений;
+- `SITE_CONTACT_EMAIL` — контакт по вопросам данных и переписки.
 
-   Для будущих обновлений кода можно использовать `npx wrangler login` и `npx wrangler deploy` из корня проекта. Привязка лимита уже отражена в `wrangler.toml`.
-
-5. Проект `portfolio-contact-relay` в Cloudflare Pages принимает запросы по адресу `https://portfolio-contact-relay-a8a.pages.dev/contact` и через привязку `CONTACT_SERVICE` передаёт их Worker `portfolio-contact`. Код шлюза находится в `pages-gateway/_worker.js`. При обновлении шлюза загрузите содержимое `pages-gateway` в Pages и проверьте привязку в настройках проекта.
-6. Скопируйте `.env.example` в `.env` и впишите публичный Turnstile sitekey. Если сайт собирается в CI, задайте переменные `PUBLIC_CONTACT_API_URL` и `PUBLIC_TURNSTILE_SITE_KEY` в окружении сборки. Затем выполните `npm run build` и опубликуйте `dist` на статическом хостинге.
-7. Проверьте отправку тестового сообщения на опубликованном сайте. Личное сообщение от бота должно прийти в Telegram. Если нет, проверьте, что вы нажали **Start**, указали верный числовой `TELEGRAM_CHAT_ID`, а `ALLOWED_ORIGIN` совпадает с адресом сайта.
-
-Worker принимает запросы только с указанного origin, проверяет Turnstile на сервере, ограничивает частоту до пяти запросов в минуту на IP и не пересылает сообщения с заполненным скрытым полем. Ограничение частоты Cloudflare приблизительное и действует отдельно в каждой локации; оно уменьшает поток спама, но не гарантирует его полного отсутствия.
+Перед публикацией нужно подтвердить реквизиты и фактическую обработку сообщений ботом. Подробности и оставшиеся вопросы — в [LEGAL_IMPLEMENTATION.md](LEGAL_IMPLEMENTATION.md). Правки интерфейса не подтверждают выполнение требований локализации, уведомлений РКН или международных передач.
 
 ## Публикация на GitHub Pages
 
-Сайт собирается и публикуется автоматически при пуше в `main` через workflow `.github/workflows/deploy.yml`. Сайт доступен по адресу <https://carpeflorem.dev/>.
+Workflow `.github/workflows/deploy.yml` собирает и публикует сайт при пуше в `main`. Домен — `https://carpeflorem.dev/`.
 
-1. Откройте **Settings → Pages → Build and deployment** и выберите источник **GitHub Actions** (не «Deploy from a branch»).
-2. В **Settings → Secrets and variables → Actions → Variables** добавьте переменные сборки:
-   - `PUBLIC_CONTACT_API_URL` — `https://portfolio-contact-relay-a8a.pages.dev/contact`;
-   - `PUBLIC_TURNSTILE_SITE_KEY` — публичный sitekey виджета Turnstile.
-3. Запушьте изменения в `main` или запустите workflow вручную на вкладке **Actions**. Форма работает, если в Worker заданы секреты и `ALLOWED_ORIGIN=https://carpeflorem.dev`, а `carpeflorem.dev` добавлен в список доменов виджета Turnstile.
+1. В **Settings → Pages → Build and deployment** выберите **GitHub Actions**.
+2. При необходимости задайте перечисленные выше публичные сведения в **Settings → Secrets and variables → Actions → Variables**.
+3. Выполните проверки и опубликуйте изменения через workflow.
 
-При публикации Astro получает адрес сайта и префикс путей из настроек GitHub Pages. Для локальной сборки адрес по умолчанию — `https://carpeflorem.dev` без префикса.
+`PUBLIC_CONTACT_API_URL` и `PUBLIC_TURNSTILE_SITE_KEY` больше не используются сайтом. Их прежние значения в CI не включают форму обратно. При сборке адрес и префикс путей берутся из настроек Pages; локально используется `https://carpeflorem.dev`.
 
-## Проверка локально
+## Существующий Telegram relay
+
+По запросу владельца код `worker/contact.mjs`, конфигурация `wrangler.toml`, шлюз `pages-gateway` и действующий бот сохранены. Статический сайт больше не обращается к этому relay. Изменения в репозитории сами по себе не выключают уже развёрнутые endpoints.
+
+Старый обработчик принимает обращения с сайта и вызывает Telegram `sendMessage`. Он **не обрабатывает входящие сообщения пользователей боту**. Для рабочей связи по прямой ссылке нужен отдельно настроенный обработчик updates или иной действующий механизм приёма и пересылки. Его наличие в аккаунте Telegram в рамках этих правок не подтверждалось.
+
+Если relay ещё используется другим клиентом, ему требуются прежние секреты Worker: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `TURNSTILE_SECRET_KEY`; origin и rate limit остаются в `wrangler.toml`. Не добавляйте эти секреты в `.env`, сборку, исходники или клиентские переменные. Скрипт `scripts/get-telegram-chat-id.mjs` предназначен только для настройки прежнего relay; он не запускает постоянный приём сообщений.
+
+## Локальная проверка
 
 ```bash
 npm install
 npm run check
-node tests/contact-worker.mjs
 npm test
 ```
 
-Без настроенных публичных переменных форма показывает, что она пока не подключена. Секреты не записывайте в `.env`, исходники или настройки сборки сайта; они нужны только Worker.
+Тесты проверяют сам атлас, ссылку на Telegram, отсутствие сторонних запросов при открытии контактов, юридические страницы без JavaScript и работу языковой настройки. Отдельные тесты прежнего Worker используют моки и не отправляют сообщения в Telegram.
