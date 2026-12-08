@@ -56,26 +56,27 @@ async function makePage(options = {}) {
   });
 
   const expectedCenters = [
-    0, 0.98, 1.96, 2.94, 8.12, 9.1, 10.08, 10.71, 11.69, 16.87, 17.85, 18.48, 19.11, 19.74, 20.72, 21.7,
-    22.68, 25.76, 26.74, 27.72, 28.7, 30.73, 31.71, 32.69, 33.32, 33.95, 34.58, 35.56, 38.64, 39.62, 40.6,
-    43.68, 44.66, 45.64, 46.62, 47.6, 48.58, 52.71, 53.69, 54.67, 55.65,
+    0, 0.98, 1.96, 2.94, 8.12, 9.1, 10.08, 10.71, 11.69, 17.92, 18.9, 19.53, 20.16, 20.79, 21.77, 22.75,
+    23.73, 26.81, 27.79, 28.77, 29.75, 31.78, 32.76, 33.74, 34.37, 35, 35.63, 36.61, 39.69, 40.67, 41.65,
+    44.73, 45.71, 46.69, 47.67, 48.65, 49.63, 53.76, 54.74, 55.72, 56.7,
   ];
   check(data.entries.length === 41, '41 позиция маршрута', String(data.entries.length));
-  check(data.stops.length === 48, '48 смысловых остановок', String(data.stops.length));
+  check(data.stops.length === 49, '49 смысловых остановок', String(data.stops.length));
   check(data.entries.filter((entry) => entry.kind === 'cover').length === 3, '3 слайда обложки');
   check(data.entries.filter((entry) => entry.kind === 'chapter').length === 8, '8 глав');
   check(data.entries.filter((entry) => entry.kind === 'event').length === 17, '17 событий');
   check(data.entries.filter((entry) => entry.kind === 'year').length === 11, '11 промежуточных лет');
-  check(data.entries.find((entry) => entry.kind === 'finale').center === 55.65, 'финал в 55.65U');
+  check(data.entries.find((entry) => entry.kind === 'finale').center === 56.7, 'финал в 56.7U');
   const maxDelta = Math.max(...data.entries.map((entry, index) => Math.abs(entry.center - expectedCenters[index])));
   check(maxDelta < 1e-6, 'все центры маршрута на ожидаемых позициях', String(maxDelta));
 
-  check(data.localCounts.length === 26, '26 эпизодов');
+  check(data.localCounts.length === 27, '27 эпизодов');
   check(data.localCounts.filter((counter) => counter.endsWith('/ 04')).length === 4, '4 эпизода в главе по четыре');
-  check(data.localCounts.filter((counter) => counter.endsWith('/ 05')).length === 10, '10 эпизодов в главах по пять');
+  check(data.localCounts.filter((counter) => counter.endsWith('/ 05')).length === 5, '5 эпизодов в главе по пять');
+  check(data.localCounts.filter((counter) => counter.endsWith('/ 06')).length === 6, '6 эпизодов в главе криптобиржи');
   check(data.localCounts.filter((counter) => counter.endsWith('/ 03')).length === 9, '9 эпизодов в главах по три');
   check(data.localCounts.filter((counter) => counter.endsWith('/ 02')).length === 2, '2 эпизода в главе по два');
-  check(data.periods.length === 26 && data.periods.every(Boolean), 'период повторён на каждом эпизоде');
+  check(data.periods.length === 27 && data.periods.every(Boolean), 'период повторён на каждом эпизоде');
   check(data.events.length === 17 && data.events.every(Boolean), '17 текстов событий');
   check(data.years.length === 11, '11 промежуточных лет в DOM');
   check(['2025', '2024', '2022', '2021', '2020', '2019', '2016', '2014', '2013', '2012', '2011'].every((year) => data.years.includes(year)), 'полный список промежуточных лет');
@@ -83,7 +84,7 @@ async function makePage(options = {}) {
   const uniqueFigures = [...new Set(data.figureNumbers)].sort();
   check(uniqueFigures.length === 1 && uniqueFigures[0] === '00', 'видимый номер рисунка только у обложки', data.figureNumbers.join(', '));
   check(data.state.U === 664, 'U = 664 при 1200×800', String(data.state.U));
-  check(data.state.maxScroll === 36952, 'максимальная прокрутка 36952', String(data.state.maxScroll));
+  check(data.state.maxScroll === 37649, 'максимальная прокрутка 37649', String(data.state.maxScroll));
 
   // Точная геометрия главы 2026.
   const geometry = await page.evaluate(async () => {
@@ -168,7 +169,7 @@ async function makePage(options = {}) {
 
   // Меню.
   const menu = await page.evaluate(async () => {
-    window.__orbits.jumpToT(20.3);
+    window.__orbits.jumpToT(21.35);
     const before = window.scrollY;
     window.__orbits.openMenu();
     await new Promise((resolve) => setTimeout(resolve, 80));
@@ -206,7 +207,7 @@ async function makePage(options = {}) {
       firstEpisode: document.querySelector('.stop-chapter[data-chapter="2015"] .episode.is-active')?.dataset.episode,
     };
   });
-  check(near(selected.t, 28.7, 0.01) && selected.mode === 'horizontal' && selected.counter === '01 / 02', 'переход к 2015: первый эпизод и /02', JSON.stringify(selected));
+  check(near(selected.t, 29.75, 0.01) && selected.mode === 'horizontal' && selected.counter === '01 / 02', 'переход к 2015: первый эпизод и /02', JSON.stringify(selected));
   check(selected.activeYear === '2015' && selected.hidden && selected.firstEpisode === '0', 'переход к 2015 закрывает меню и отмечает год');
 
   await page.locator('#menuBtn').click();
@@ -237,7 +238,7 @@ async function makePage(options = {}) {
 
   // Resize.
   const resizeState = await page.evaluate(async () => {
-    window.scrollTo(0, 28.7 * window.__orbits.getState().U + 350);
+    window.scrollTo(0, 29.75 * window.__orbits.getState().U + 350);
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     return window.__orbits.getState().t;
   });
@@ -368,20 +369,20 @@ async function makePage(options = {}) {
       titles: episodes.map((episode) => episode.querySelector('h2')?.textContent),
       cards: chapter.querySelectorAll('.figure-card, .fig-head, .fig-caption').length,
       controls: chapter.querySelectorAll('.pause-btn, .deck-next').length,
-      canvases: ['team', 'platforms', 'signals', 'mechanics', 'tournament'].map((name) => Boolean(chapter.querySelector(`canvas[data-${name}]`))),
+      canvases: ['product', 'team', 'platforms', 'signals', 'mechanics', 'tournament'].map((name) => Boolean(chapter.querySelector(`canvas[data-${name}]`))),
       figureBare: chapter.querySelectorAll('.figure-bare').length,
     };
   });
-  check(crypto.episodes === 5, 'в криптобирже пять эпизодов', String(crypto.episodes));
-  check(crypto.bare && crypto.figureBare === 5, 'все пять иллюстраций криптобиржи без карточек');
+  check(crypto.episodes === 6, 'в криптобирже шесть эпизодов', String(crypto.episodes));
+  check(crypto.bare && crypto.figureBare === 6, 'все шесть иллюстраций криптобиржи без карточек');
   check(crypto.cards === 0 && crypto.controls === 0, 'в криптобирже нет рамок, подписей и кнопок');
-  check(crypto.canvases.every(Boolean), 'нарисованы пять новых сцен криптобиржи');
-  check(crypto.titles.join('|') === 'Команда|iOS, Android + телега|Ставка на ИИ|Скорость ракеты|Турниры', 'новые названия эпизодов криптобиржи', crypto.titles.join(' | '));
+  check(crypto.canvases.every(Boolean), 'нарисованы шесть новых сцен криптобиржи');
+  check(crypto.titles.join('|') === 'Под капотом|Команда|iOS, Android + телега|Ставка на ИИ|Скорость ракеты|Турниры', 'новые названия эпизодов криптобиржи', crypto.titles.join(' | '));
 
-  const cryptoBefore = await page.evaluate(() => window.__orbits.getAnimations().find((animation) => animation.id === 'fig22')?.time);
+  const cryptoBefore = await page.evaluate(() => window.__orbits.getAnimations().find((animation) => animation.id === 'fig32')?.time);
   await page.waitForTimeout(700);
-  const cryptoAfter = await page.evaluate(() => window.__orbits.getAnimations().find((animation) => animation.id === 'fig22')?.time);
-  check(cryptoAfter > cryptoBefore, 'сцена команды живёт на активном эпизоде', `${cryptoBefore} / ${cryptoAfter}`);
+  const cryptoAfter = await page.evaluate(() => window.__orbits.getAnimations().find((animation) => animation.id === 'fig32')?.time);
+  check(cryptoAfter > cryptoBefore, 'сцена «Под капотом» живёт на активном эпизоде', `${cryptoBefore} / ${cryptoAfter}`);
   check(errors.length === 0, 'нет ошибок консоли в сценариях настоящего времени и криптобиржи', errors.join(' | '));
   await context.close();
 }
@@ -496,7 +497,7 @@ async function makePage(options = {}) {
   check(await language() === 'en', 'для неподдерживаемого языка браузера выбран английский');
   const coverTitle = await page.locator('#stage h1').textContent();
   check(coverTitle.trim().replace(/\s+/g, ' ') === 'Who is this site for?', 'в заголовке обложки сохраняются пробелы');
-  check(await page.locator('.episode h2').count() === 26, 'в английском атласе 26 эпизодов');
+  check(await page.locator('.episode h2').count() === 27, 'в английском атласе 27 эпизодов');
   check(await page.locator('.episode[data-figure="31"] figcaption').innerText() === 'Figure 31. Website review in PinNote.', 'английская подпись к скриншоту PinNote');
   check(await page.locator('.stop-event .event-text').count() === 17, 'в английском атласе 17 событий');
   check(await page.locator('.episode[data-figure="01"] figcaption').innerText() === 'Figure 01. Neural network.', 'английская подпись относится к нужному рисунку');

@@ -1,13 +1,13 @@
 {
   "site": {
     "title": "Orbits of Experience — from jQuery to AI",
-    "description": "An interactive atlas of a frontend developer’s career, from jQuery to AI, 2006–2027. Eight chapters and 26 episodes.",
+    "description": "An interactive atlas of a frontend developer’s career, from jQuery to AI, 2006–2027. Eight chapters and 27 episodes.",
     "language": "Site language",
     "skipToAtlas": "Skip to the interactive atlas",
     "atlasLabel": "Interactive career atlas “Orbits of Experience”",
     "atlasHint": "Scroll down, swipe horizontally, or press the left and right arrow keys to explore. Use the Chapters button to open the chapter list.",
     "atlasCaption": "Career atlas · 2006—2027",
-    "scope": "Eight chapters · 26 episodes",
+    "scope": "Eight chapters · 27 episodes",
     "close": "Close",
     "contact": "Contact",
     "downloadResume": "Download résumé",
@@ -287,6 +287,18 @@
       "period": "December 2023 — May 2026",
       "episodes": {
         "01": {
+          "title": "Under the hood",
+          "text": "There was a lot to build. Charts on Canvas and Lightweight Charts, localization for 12 languages, sign-in via Telegram, crypto wallets and QR codes. Crypto inputs with built-in formatting and precise numbers up to 18 decimal places. Rendering optimizations for fees and quotes streamed over a socket. Calculators, virtual lists with thousands of rows, AI chats. Desktop, tablet and mobile layouts, onboarding flows with every kind of JS/CSS animation — and much more.",
+          "skills": [
+            "Canvas",
+            "Lightweight Charts",
+            "i18n",
+            "WebSocket",
+            "BigNumber",
+            "Responsive"
+          ]
+        },
+        "02": {
           "title": "The team",
           "text": "I was a senior developer on a small, close-knit team. It was the most professional group I’ve worked with.",
           "skills": [
@@ -294,7 +306,7 @@
             "Teamwork"
           ]
         },
-        "02": {
+        "03": {
           "title": "iOS, Android and Telegram",
           "text": "We developed and maintained the app for the web, iOS, Android and Telegram. A configuration file let us enable different features on each platform.",
           "skills": [
@@ -304,7 +316,7 @@
             "Telegram"
           ]
         },
-        "03": {
+        "04": {
           "title": "A bet on AI",
           "text": "Alongside standard trading tools, we invested in AI. We developed trading agents and signals before they became a trend in the industry.",
           "skills": [
@@ -312,7 +324,7 @@
             "Trading signals"
           ]
         },
-        "04": {
+        "05": {
           "title": "Moving at rocket speed",
           "text": "We got three times as much done as on my previous project. We kept experimenting with features, from professional trading tools to game-like experiences.",
           "skills": [
@@ -320,7 +332,7 @@
             "Experimentation"
           ]
         },
-        "05": {
+        "06": {
           "title": "Tournaments",
           "text": "We held tournaments for users from time to time, usually building them in a hackathon format. We had to move quickly and think creatively. At the same time, AI became an essential tool for coding.",
           "skills": [
@@ -646,7 +658,8 @@
     "28": "Catalog and CRM",
     "29": "Component library",
     "30": "What I look for in a role",
-    "31": "Website review in PinNote"
+    "31": "Website review in PinNote",
+    "32": "Product capabilities"
   },
   "yearNotes": {
     "2025": "Introduced AI agents, memecoins, prediction widgets and an affiliate program.",

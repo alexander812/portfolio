@@ -90,11 +90,12 @@ const pinNoteScreenshot = `${basePath}/images/pin-note-demo.png`;
       year: 2023,
       tone: 'rgba(111, 231, 242, 0.075)',
       episodes: [
-        { number: '01', figure: '22', bare: true },
-        { number: '02', figure: '26', bare: true },
-        { number: '03', figure: '23', bare: true },
-        { number: '04', figure: '24', bare: true },
-        { number: '05', figure: '25', bare: true },
+        { number: '01', figure: '32', bare: true },
+        { number: '02', figure: '22', bare: true },
+        { number: '03', figure: '26', bare: true },
+        { number: '04', figure: '23', bare: true },
+        { number: '05', figure: '24', bare: true },
+        { number: '06', figure: '25', bare: true },
       ],
     },
     {
@@ -230,7 +231,7 @@ const pinNoteScreenshot = `${basePath}/images/pin-note-demo.png`;
 
   const ANIMATED_FIGURES = new Set([
     '01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14', '15', '16', '17', '18',
-    '19', '20', '21', '22', '23', '24', '25', '26', '27', '28', '29',
+    '19', '20', '21', '22', '23', '24', '25', '26', '27', '28', '29', '32',
   ]);
 
   const chapterById = new Map(CHAPTERS.map((chapter) => [chapter.id, chapter]));
@@ -2626,6 +2627,8 @@ const pinNoteScreenshot = `${basePath}/images/pin-note-demo.png`;
         return catalogFigure();
       case '29':
         return componentsFigure();
+      case '32':
+        return productCanvasFigure();
       default:
         return '';
     }
@@ -2653,6 +2656,13 @@ const pinNoteScreenshot = `${basePath}/images/pin-note-demo.png`;
     return `
       <div class="fig-dom current-figure">
         <canvas class="fig-canvas current-canvas" data-team aria-hidden="true"></canvas>
+      </div>`;
+  }
+
+  function productCanvasFigure() {
+    return `
+      <div class="fig-dom current-figure">
+        <canvas class="fig-canvas current-canvas" data-product aria-hidden="true"></canvas>
       </div>`;
   }
 
@@ -4574,6 +4584,955 @@ const pinNoteScreenshot = `${basePath}/images/pin-note-demo.png`;
   }
 
   /* --- 22–25 · Криптобиржа ------------------------------------------------ */
+
+  /* --- 32 · Под капотом ---------------------------------------------------- */
+
+  function initProductAnimation() {
+    const host = $('[data-figure-body="32"]');
+    if (!host) return;
+    const canvas = $('[data-product]', host);
+    if (!canvas) return;
+    const setup = setupCurrentCanvas(canvas);
+    if (!setup) return;
+    const { ctx, state, resize } = setup;
+
+    const DW = 640;
+    const DH = 420;
+    const SANS = '"Hanken Grotesk", "Onest", sans-serif';
+    const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
+
+    const random = mulberry32(0x32c0de);
+    const dust = Array.from({ length: 56 }, (_, index) => ({
+      x: random() * DW,
+      y: random() * DH,
+      size: 0.5 + random() * 1.35,
+      alpha: 0.05 + random() * 0.2,
+      phase: random() * TAU,
+      accent: index % 11 === 0 ? FIG_CYAN : index % 17 === 0 ? FIG_MAGENTA : FIG_WHITE,
+    }));
+
+    const CARD = { x: 190, y: 96, w: 260, h: 232 };
+    const INNER = { left: CARD.x + 12, right: CARD.x + CARD.w - 12 };
+    const PLOT = { left: INNER.left, right: INNER.right, top: CARD.y + 50, bottom: CARD.y + 146 };
+    const LANGUAGES = ['EN', 'RU', 'DE', 'ES', 'FR', 'IT', 'PT', 'TR', 'JA', 'KO', 'ZH', 'AR'];
+    const QR_PATTERN = ['11011', '10001', '10111', '00101', '11101'];
+
+    const chips = [
+      { side: 'left', x: 8, y: 106, w: 146, h: 46, accent: FIG_LAV, icon: 'chart', title: 'CANVAS + LWC', sub: 'custom charts', phase: 0.3 },
+      { side: 'left', x: 8, y: 195, w: 146, h: 46, accent: FIG_CYAN, icon: 'globe', title: '12 LOCALES', sub: '', phase: 1.8 },
+      { side: 'left', x: 8, y: 284, w: 146, h: 46, accent: FIG_MAGENTA, icon: 'qr', title: 'AUTH', sub: 'Telegram · wallets · QR', phase: 3.2 },
+      { side: 'right', x: 486, y: 106, w: 146, h: 46, accent: FIG_CYAN, icon: 'pulse', title: 'SOCKET', sub: 'quotes + fees', phase: 4.5 },
+      { side: 'right', x: 486, y: 195, w: 146, h: 46, accent: FIG_LAV, icon: 'decimal', title: '18 DECIMALS', sub: '0.000000000000000001', phase: 5.9 },
+      { side: 'right', x: 486, y: 284, w: 146, h: 46, accent: FIG_MAGENTA, icon: 'stack', title: 'LISTS + AI', sub: '1000+ rows · chats', phase: 7.3 },
+    ];
+
+    const onboard = { x: 231, y: 30, w: 178, h: 36, accent: FIG_MAGENTA, phase: 2.1 };
+    const devices = [
+      { x: 278, kind: 'desktop', label: 'DESKTOP' },
+      { x: 320, kind: 'tablet', label: 'TABLET' },
+      { x: 362, kind: 'mobile', label: 'MOBILE' },
+    ];
+
+    const CANDLES = 18;
+    const CANDLE_SECONDS = 0.55;
+    const BASE_INDEX = 240;
+    const candleData = [];
+    const amounts = [
+      { value: '0.00482100', coin: 'BTC' },
+      { value: '12.34567890', coin: 'ETH' },
+      { value: '0.000000000000000001', coin: 'SOL' },
+    ];
+    const AMOUNT_CYCLE = 4.8;
+
+    function roundedPath(x, y, width, height, radius) {
+      const r = Math.min(radius, width * 0.5, height * 0.5);
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + width - r, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + r);
+      ctx.lineTo(x + width, y + height - r);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+      ctx.lineTo(x + r, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function fitText(text, x, y, maxWidth, size, weight, family, color, align = 'left') {
+      let nextSize = size;
+      ctx.textAlign = align;
+      ctx.font = `${weight} ${nextSize}px ${family}`;
+      while (nextSize > 5.2 && ctx.measureText(text).width > maxWidth) {
+        nextSize -= 0.2;
+        ctx.font = `${weight} ${nextSize}px ${family}`;
+      }
+      ctx.fillStyle = color;
+      ctx.fillText(text, x, y);
+    }
+
+    const formatPrice = (value) => Math.round(value).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+
+    function candleAt(index) {
+      while (candleData.length <= index) {
+        const cursor = candleData.length;
+        const prevClose = cursor === 0 ? 66840 : candleData[cursor - 1].close;
+        const seed = mulberry32(0x32a11 + cursor * 7919);
+        const target =
+          66840 +
+          Math.sin(cursor * 1.35) * 110 +
+          Math.sin(cursor * 0.47) * 230 +
+          Math.sin(cursor * 0.19 + 1.4) * 360 +
+          Math.sin(cursor * 0.061 + 2.2) * 620 +
+          (seed() - 0.5) * 90;
+        const wick = 26 + seed() * 84;
+        candleData.push({
+          open: prevClose,
+          close: target,
+          high: Math.max(prevClose, target) + wick * (0.35 + seed() * 0.8),
+          low: Math.min(prevClose, target) - wick * (0.35 + seed() * 0.8),
+        });
+      }
+      return candleData[index];
+    }
+
+    function localeLabel(time) {
+      const index = Math.floor(time / 1.15) % LANGUAGES.length;
+      return [0, 1, 2].map((offset) => LANGUAGES[(index + offset) % LANGUAGES.length]).join(' · ');
+    }
+
+    function chipY(chip, time) {
+      return chip.y + Math.sin(time * 0.55 + chip.phase) * 1.5;
+    }
+
+    function drawChipGlyph(kind, x, y, accent, time, phase) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.strokeStyle = figRgba(accent, 0.85);
+      ctx.fillStyle = figRgba(accent, 0.85);
+      ctx.lineWidth = 1.15;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (kind === 'chart') {
+        const bars = [
+          { x: -5.5, top: -3, bottom: 5.5, body: 3.2 },
+          { x: 0, top: -6, bottom: 3, body: 4 },
+          { x: 5.5, top: -2, bottom: 6.5, body: 3.4 },
+        ];
+        bars.forEach((bar, index) => {
+          const color = index === 1 ? figRgba(FIG_WHITE, 0.78) : figRgba(accent, 0.8);
+          ctx.strokeStyle = color;
+          ctx.beginPath();
+          ctx.moveTo(bar.x, bar.top);
+          ctx.lineTo(bar.x, bar.bottom);
+          ctx.stroke();
+          ctx.fillStyle = color;
+          ctx.fillRect(bar.x - bar.body / 2, bar.top + 1.5, bar.body, Math.max(2, bar.bottom - bar.top - 3));
+        });
+      } else if (kind === 'globe') {
+        ctx.beginPath();
+        ctx.arc(0, 0, 6, 0, TAU);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 2.7, 6, 0, 0, TAU);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-6, 0);
+        ctx.lineTo(6, 0);
+        ctx.stroke();
+        ctx.fillStyle = figRgba(FIG_WHITE, 0.55);
+        ctx.beginPath();
+        ctx.arc(3.4, -3.6, 1.1, 0, TAU);
+        ctx.fill();
+      } else if (kind === 'qr') {
+        ctx.fillStyle = figRgba(accent, 0.82);
+        QR_PATTERN.forEach((row, rowIndex) => {
+          row.split('').forEach((moduleValue, columnIndex) => {
+            const shimmer = 0.55 + 0.45 * Math.sin(time * 2.2 + rowIndex * 1.7 + columnIndex * 0.9 + phase);
+            if (moduleValue === '1') {
+              ctx.globalAlpha = 0.35 + shimmer * 0.65;
+              ctx.fillRect(-6 + columnIndex * 2.6, -6 + rowIndex * 2.6, 2, 2);
+            }
+          });
+        });
+        ctx.globalAlpha = 1;
+        const scan = ((time * 0.7 + phase) % 1) * 12 - 6;
+        ctx.strokeStyle = figRgba(FIG_WHITE, 0.55);
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(-6.5, scan);
+        ctx.lineTo(6.5, scan);
+        ctx.stroke();
+      } else if (kind === 'pulse') {
+        const points = [
+          [-8, 1.5],
+          [-4.5, 1.5],
+          [-2.2, -4],
+          [0.6, 5],
+          [3, -2],
+          [4.6, 1.5],
+          [8, 1.5],
+        ];
+        ctx.beginPath();
+        points.forEach((point, index) => {
+          if (index === 0) ctx.moveTo(point[0], point[1]);
+          else ctx.lineTo(point[0], point[1]);
+        });
+        ctx.stroke();
+        const head = ((time * 0.55 + phase) % 1) * 16 - 8;
+        ctx.fillStyle = figRgba(FIG_WHITE, 0.9);
+        ctx.beginPath();
+        ctx.arc(head, 1.5, 1.3, 0, TAU);
+        ctx.fill();
+      } else if (kind === 'decimal') {
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `600 6.2px ${MONO}`;
+        ctx.fillStyle = figRgba(accent, 0.9);
+        ctx.fillText('1e-18', 0, 0.5);
+      } else if (kind === 'stack') {
+        const offset = (Math.sin(time * 1.3 + phase) + 1) * 0.7;
+        [-5.5, 0, 5.5].forEach((rowY, index) => {
+          ctx.strokeStyle = figRgba(index === 1 ? FIG_WHITE : accent, index === 1 ? 0.65 : 0.65);
+          ctx.beginPath();
+          ctx.moveTo(-6, rowY + offset);
+          ctx.lineTo(index === 1 ? 4 : 6, rowY + offset);
+          ctx.stroke();
+        });
+        ctx.fillStyle = figRgba(FIG_WHITE, 0.78);
+        ctx.beginPath();
+        ctx.moveTo(3.5, -6.5);
+        ctx.lineTo(4.4, -4.8);
+        ctx.lineTo(6.2, -4);
+        ctx.lineTo(4.4, -3.2);
+        ctx.lineTo(3.5, -1.5);
+        ctx.lineTo(2.6, -3.2);
+        ctx.lineTo(0.8, -4);
+        ctx.lineTo(2.6, -4.8);
+        ctx.closePath();
+        ctx.fill();
+      } else if (kind === 'onboarding') {
+        ctx.rotate(Math.sin(time * 0.9 + phase) * 0.22);
+        ctx.fillStyle = figRgba(accent, 0.88);
+        ctx.beginPath();
+        ctx.moveTo(0, -7);
+        ctx.lineTo(1.8, -1.8);
+        ctx.lineTo(7, 0);
+        ctx.lineTo(1.8, 1.8);
+        ctx.lineTo(0, 7);
+        ctx.lineTo(-1.8, 1.8);
+        ctx.lineTo(-7, 0);
+        ctx.lineTo(-1.8, -1.8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = figRgba(FIG_WHITE, 0.72);
+        ctx.beginPath();
+        ctx.arc(4.8, -4.6, 1.2, 0, TAU);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawChipIcon(kind, x, y, accent, time, phase, radius = 14) {
+      const pulse = 0.5 + 0.5 * Math.sin(time * 0.85 + phase);
+      const halo = ctx.createRadialGradient(x, y, radius * 0.4, x, y, radius * 2.2);
+      halo.addColorStop(0, figRgba(accent, 0.16 + pulse * 0.08));
+      halo.addColorStop(1, figRgba(accent, 0));
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(x, y, radius * 2.2, 0, TAU);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(7, 10, 19, 0.92)';
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, TAU);
+      ctx.fill();
+      ctx.strokeStyle = figRgba(accent, 0.3 + pulse * 0.12);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, TAU);
+      ctx.stroke();
+
+      drawChipGlyph(kind, x, y, accent, time, phase);
+    }
+
+    function drawChip(chip, time) {
+      const y = chipY(chip, time);
+      const pulse = 0.5 + 0.5 * Math.sin(time * 0.75 + chip.phase + 1.3);
+      roundedPath(chip.x, y, chip.w, chip.h, 12);
+      ctx.fillStyle = 'rgba(7, 10, 19, 0.74)';
+      ctx.fill();
+      ctx.strokeStyle = figRgba(chip.accent, 0.17 + pulse * 0.07);
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      const iconX = chip.x + 24;
+      const iconY = y + chip.h * 0.5;
+      drawChipIcon(chip.icon, iconX, iconY, chip.accent, time, chip.phase);
+
+      const textX = chip.x + 44;
+      const textWidth = chip.w - 52;
+      fitText(chip.title, textX, y + 18, textWidth, 8.2, 700, SANS, figRgba(FIG_WHITE, 0.9));
+      const sub = chip.icon === 'globe' ? localeLabel(time) : chip.sub;
+      fitText(sub, textX, y + 31, textWidth, 7.1, 500, MONO, figRgba(chip.accent, 0.68));
+    }
+
+    function drawLink(link, time) {
+      const x1 = link.x1;
+      const y1 = link.y1;
+      const x2 = link.x2;
+      const y2 = link.y2;
+      const controlX = (x1 + x2) * 0.5;
+      const controlY = link.vertical ? (y1 + y2) * 0.5 : (y1 + y2) * 0.5 + Math.sin(time * 0.6 + link.phase) * 5;
+      const pointAt = (t) => {
+        const mt = 1 - t;
+        return {
+          x: mt * mt * x1 + 2 * mt * t * controlX + t * t * x2,
+          y: mt * mt * y1 + 2 * mt * t * controlY + t * t * y2,
+        };
+      };
+
+      ctx.setLineDash([2, 6]);
+      ctx.lineDashOffset = -time * 9;
+      ctx.strokeStyle = figRgba(link.accent, 0.13);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.quadraticCurveTo(controlX, controlY, x2, y2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.lineDashOffset = 0;
+
+      const travel = ((time * 0.26 + link.phase) % 1 + 1) % 1;
+      const point = pointAt(travel);
+      const strength = Math.sin(travel * Math.PI);
+      const glow = ctx.createRadialGradient(point.x, point.y, 0, point.x, point.y, 7);
+      glow.addColorStop(0, figRgba(link.accent, strength * 0.55));
+      glow.addColorStop(1, figRgba(link.accent, 0));
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(point.x, point.y, 7, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = figRgba(FIG_WHITE, strength * 0.85);
+      ctx.beginPath();
+      ctx.arc(point.x, point.y, 1.4, 0, TAU);
+      ctx.fill();
+    }
+
+    function drawBackdrop(time) {
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.022)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= DW; x += 40) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, DH);
+        ctx.stroke();
+      }
+      for (let y = 0; y <= DH; y += 40) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(DW, y);
+        ctx.stroke();
+      }
+
+      ctx.save();
+      ctx.translate(320, 214);
+      ctx.rotate(-0.09 + Math.sin(time * 0.045) * 0.012);
+      ctx.strokeStyle = figRgba(FIG_LAV, 0.085);
+      ctx.setLineDash([2, 9]);
+      ctx.lineDashOffset = -time * 10;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 286, 162, 0, 0, TAU);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.lineDashOffset = 0;
+
+      const orbitAngle = time * 0.16;
+      const orbitX = Math.cos(orbitAngle) * 286;
+      const orbitY = Math.sin(orbitAngle) * 162;
+      const orbitGlow = ctx.createRadialGradient(orbitX, orbitY, 0, orbitX, orbitY, 9);
+      orbitGlow.addColorStop(0, figRgba(FIG_LAV, 0.36));
+      orbitGlow.addColorStop(1, figRgba(FIG_LAV, 0));
+      ctx.fillStyle = orbitGlow;
+      ctx.beginPath();
+      ctx.arc(orbitX, orbitY, 9, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(320, 214);
+      ctx.rotate(0.22);
+      ctx.strokeStyle = figRgba(FIG_CYAN, 0.055);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 238, 190, 0, 0, TAU);
+      ctx.stroke();
+      ctx.restore();
+
+      for (const point of dust) {
+        const alpha = point.alpha * (0.55 + 0.45 * Math.sin(time * 0.5 + point.phase));
+        ctx.fillStyle = figRgba(point.accent, alpha);
+        ctx.beginPath();
+        ctx.arc(point.x, point.y, point.size, 0, TAU);
+        ctx.fill();
+      }
+    }
+
+    function drawCardGlow(time) {
+      const pulse = 0.5 + 0.5 * Math.sin(time * 0.65);
+      const cx = CARD.x + CARD.w * 0.5;
+      const cy = CARD.y + CARD.h * 0.5;
+      const glow = ctx.createRadialGradient(cx, cy, 20, cx, cy, 190);
+      glow.addColorStop(0, figRgba(FIG_CYAN, 0.055 + pulse * 0.02));
+      glow.addColorStop(0.5, figRgba(FIG_LAV, 0.04));
+      glow.addColorStop(1, figRgba(FIG_LAV, 0));
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 190, 0, TAU);
+      ctx.fill();
+    }
+
+    function currentMarket(time) {
+      const currentIndex = BASE_INDEX + Math.floor(time / CANDLE_SECONDS);
+      const progress = (time % CANDLE_SECONDS) / CANDLE_SECONDS;
+      const candle = candleAt(currentIndex);
+      const eased = smooth(progress);
+      const wobble =
+        Math.sin(time * 9.4) * (candle.high - candle.low) * 0.11 * Math.sin(progress * Math.PI);
+      const close = clamp(lerp(candle.open, candle.close, eased) + wobble, candle.low, candle.high);
+      return {
+        index: currentIndex,
+        progress,
+        candle,
+        close,
+        high: lerp(candle.open, candle.high, eased),
+        low: lerp(candle.open, candle.low, eased),
+      };
+    }
+
+    function drawChart(time) {
+      const market = currentMarket(time);
+      const step = (PLOT.right - PLOT.left) / (CANDLES - 0.35);
+      const rightX = PLOT.right - 5;
+      const visible = [];
+      for (let offset = 0; offset < CANDLES; offset += 1) {
+        const index = market.index - offset;
+        const candle = candleAt(index);
+        const isCurrent = offset === 0;
+        const close = isCurrent ? market.close : candle.close;
+        visible.push({
+          index,
+          isCurrent,
+          open: candle.open,
+          close,
+          high: isCurrent ? market.high : candle.high,
+          low: isCurrent ? market.low : candle.low,
+          x: rightX - (offset + market.progress) * step,
+        });
+      }
+
+      let minPrice = Math.min(...visible.map((item) => item.low));
+      let maxPrice = Math.max(...visible.map((item) => item.high));
+      const padding = Math.max(14, (maxPrice - minPrice) * 0.16);
+      minPrice -= padding;
+      maxPrice += padding;
+      const priceY = (price) =>
+        PLOT.bottom - ((price - minPrice) / Math.max(1, maxPrice - minPrice)) * (PLOT.bottom - PLOT.top);
+
+      ctx.save();
+      roundedPath(PLOT.left, PLOT.top, PLOT.right - PLOT.left, PLOT.bottom - PLOT.top, 6);
+      ctx.clip();
+
+      for (let row = 0; row <= 3; row += 1) {
+        const y = PLOT.top + ((PLOT.bottom - PLOT.top) / 3) * row;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.045)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(PLOT.left, y);
+        ctx.lineTo(PLOT.right, y);
+        ctx.stroke();
+      }
+      for (let column = 0; column <= 4; column += 1) {
+        const x = PLOT.left + ((PLOT.right - PLOT.left) / 4) * column;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.032)';
+        ctx.beginPath();
+        ctx.moveTo(x, PLOT.top);
+        ctx.lineTo(x, PLOT.bottom);
+        ctx.stroke();
+      }
+
+      const maPoints = visible.map((item) => {
+        let sum = 0;
+        for (let index = 1; index <= 4; index += 1) sum += candleAt(item.index - index).close;
+        sum += item.close;
+        return { x: item.x, y: priceY(sum / 5) };
+      });
+      ctx.strokeStyle = 'rgba(247, 245, 255, 0.3)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([2, 4]);
+      ctx.beginPath();
+      maPoints.forEach((point, index) => {
+        if (index === 0) ctx.moveTo(point.x, point.y);
+        else ctx.lineTo(point.x, point.y);
+      });
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      visible.forEach((item) => {
+        const up = item.close >= item.open;
+        const color = up ? figRgba(FIG_LAV, 0.84) : figRgba(FIG_MAGENTA, 0.82);
+        const bodyColor = up ? figRgba(FIG_LAV, 0.5) : figRgba(FIG_MAGENTA, 0.46);
+        const bodyWidth = Math.max(3, Math.min(7, step * 0.52));
+        ctx.strokeStyle = color;
+        ctx.fillStyle = bodyColor;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(item.x, priceY(item.high));
+        ctx.lineTo(item.x, priceY(item.low));
+        ctx.stroke();
+        const openY = priceY(item.open);
+        const closeY = priceY(item.close);
+        const top = Math.min(openY, closeY);
+        const height = Math.max(1.4, Math.abs(closeY - openY));
+        ctx.fillRect(item.x - bodyWidth / 2, top, bodyWidth, height);
+        ctx.strokeRect(item.x - bodyWidth / 2 + 0.5, top + 0.5, bodyWidth - 1, Math.max(0.6, height - 1));
+      });
+
+      const current = visible[0];
+      const currentY = priceY(current.close);
+      ctx.strokeStyle = figRgba(FIG_CYAN, 0.28);
+      ctx.setLineDash([2, 4]);
+      ctx.beginPath();
+      ctx.moveTo(PLOT.left, currentY);
+      ctx.lineTo(PLOT.right, currentY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const dotPulse = 0.5 + 0.5 * Math.sin(time * 4.4);
+      const dotGlow = ctx.createRadialGradient(current.x, currentY, 0, current.x, currentY, 8);
+      dotGlow.addColorStop(0, figRgba(FIG_CYAN, 0.6 + dotPulse * 0.2));
+      dotGlow.addColorStop(1, figRgba(FIG_CYAN, 0));
+      ctx.fillStyle = dotGlow;
+      ctx.beginPath();
+      ctx.arc(current.x, currentY, 8, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = figRgba(FIG_WHITE, 0.95);
+      ctx.beginPath();
+      ctx.arc(current.x, currentY, 1.8, 0, TAU);
+      ctx.fill();
+
+      ctx.restore();
+
+      ctx.fillStyle = figRgba(FIG_WHITE, 0.28);
+      ctx.font = `500 5.6px ${MONO}`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('MA 5', PLOT.left + 2, PLOT.top + 7);
+
+      const oldest = visible[visible.length - 1];
+      const change = ((market.close - oldest.close) / oldest.close) * 100;
+      const up = change >= 0;
+      const percentText = `${up ? '+' : ''}${change.toFixed(2)}%`;
+      ctx.font = `500 6.4px ${MONO}`;
+      const percentWidth = ctx.measureText(percentText).width;
+      fitText(
+        percentText,
+        INNER.right,
+        CARD.y + 40,
+        percentWidth + 1,
+        6.4,
+        500,
+        MONO,
+        figRgba(up ? FIG_CYAN : FIG_MAGENTA, 0.9),
+        'right'
+      );
+      fitText(
+        formatPrice(market.close),
+        INNER.right - percentWidth - 7,
+        CARD.y + 40,
+        70,
+        8.6,
+        600,
+        MONO,
+        figRgba(up ? FIG_WHITE : FIG_MAGENTA, 0.94),
+        'right'
+      );
+      fitText('BTC / USDT', INNER.left, CARD.y + 40, 82, 7.8, 700, SANS, figRgba(FIG_WHITE, 0.82));
+
+      return market;
+    }
+
+    function drawAmount(time) {
+      const x = INNER.left;
+      const y = CARD.y + 154;
+      const width = 146;
+      const height = 30;
+      roundedPath(x, y, width, height, 8);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.024)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.07)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      const local = time % AMOUNT_CYCLE;
+      const amountIndex = Math.floor(time / AMOUNT_CYCLE) % amounts.length;
+      const amount = amounts[amountIndex];
+      const typedCount = Math.floor(clamp(local / 1.3, 0, 1) * amount.value.length);
+      const text = amount.value.slice(0, typedCount);
+
+      fitText('AMOUNT', x + 9, y + 9, 60, 5.3, 500, MONO, figRgba(FIG_WHITE, 0.3));
+      fitText(amount.coin, x + width - 9, y + 9, 36, 6.2, 600, MONO, figRgba(FIG_CYAN, 0.76), 'right');
+
+      let valueSize = 9.4;
+      ctx.font = `600 ${valueSize}px ${MONO}`;
+      while (valueSize > 6 && ctx.measureText(text || '0').width > width - 22) {
+        valueSize -= 0.2;
+        ctx.font = `600 ${valueSize}px ${MONO}`;
+      }
+      ctx.fillStyle = figRgba(FIG_WHITE, 0.94);
+      ctx.textAlign = 'left';
+      ctx.fillText(text || '0', x + 9, y + 21);
+      const valueWidth = ctx.measureText(text || '0').width;
+      if (Math.floor(time * 2) % 2 === 0) {
+        ctx.fillStyle = figRgba(FIG_CYAN, 0.8);
+        ctx.fillRect(Math.min(x + width - 11, x + 10 + valueWidth), y + 15, 1, 11);
+      }
+    }
+
+    function drawFee(time, market) {
+      const x = INNER.left + 154;
+      const y = CARD.y + 154;
+      const width = INNER.right - x;
+      const height = 30;
+      roundedPath(x, y, width, height, 8);
+      ctx.fillStyle = 'rgba(111, 231, 242, 0.025)';
+      ctx.fill();
+      ctx.strokeStyle = figRgba(FIG_CYAN, 0.11);
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      const fee = 0.00026 + Math.abs(Math.sin(market.index * 1.37)) * 0.00019;
+      fitText('FEE', x + 9, y + 9, 40, 5.3, 500, MONO, figRgba(FIG_WHITE, 0.3));
+      fitText(fee.toFixed(5), x + 9, y + 21, width - 18, 8.2, 600, MONO, figRgba(FIG_CYAN, 0.86));
+      const pulse = 0.5 + 0.5 * Math.sin(time * 3.2);
+      ctx.fillStyle = figRgba(FIG_CYAN, 0.35 + pulse * 0.4);
+      ctx.beginPath();
+      ctx.arc(x + width - 9, y + 9, 1.4, 0, TAU);
+      ctx.fill();
+    }
+
+    function drawModules(time, market) {
+      const gap = 8;
+      const width = (INNER.right - INNER.left - gap * 2) / 3;
+      const y = CARD.y + 192;
+      const height = 26;
+      const activeRow = Math.floor(time * 1.6) % 3;
+
+      const modules = [
+        { label: 'CALC', accent: FIG_LAV, kind: 'calc' },
+        { label: `${(1024 + Math.floor(market.index * 0.35)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')}`, accent: FIG_CYAN, kind: 'rows' },
+        { label: 'AI', accent: FIG_MAGENTA, kind: 'ai' },
+      ];
+
+      modules.forEach((module, index) => {
+        const x = INNER.left + index * (width + gap);
+        roundedPath(x, y, width, height, 7);
+        ctx.fillStyle = figRgba(module.accent, 0.035);
+        ctx.fill();
+        ctx.strokeStyle = figRgba(module.accent, 0.1);
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        const iconX = x + 11;
+        const iconY = y + height * 0.5;
+        ctx.strokeStyle = figRgba(module.accent, 0.72);
+        ctx.fillStyle = figRgba(module.accent, 0.72);
+        ctx.lineWidth = 1;
+
+        if (module.kind === 'calc') {
+          roundedPath(iconX - 4, iconY - 5, 8, 10, 1.6);
+          ctx.stroke();
+          for (let row = 0; row < 2; row += 1) {
+            for (let column = 0; column < 2; column += 1) {
+              ctx.fillRect(iconX - 2.4 + column * 2.6, iconY - 2.5 + row * 3.4, 1.1, 1.1);
+            }
+          }
+          ctx.fillRect(iconX - 2.4, iconY + 3.2, 4.8, 0.8);
+        } else if (module.kind === 'rows') {
+          for (let row = 0; row < 3; row += 1) {
+            const widthFactor = row === 1 ? 6 : 8;
+            ctx.globalAlpha = row === activeRow ? 0.95 : 0.42;
+            ctx.beginPath();
+            ctx.moveTo(iconX - 4, iconY - 4 + row * 4);
+            ctx.lineTo(iconX - 4 + widthFactor, iconY - 4 + row * 4);
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+        } else {
+          const sparkPulse = 0.5 + 0.5 * Math.sin(time * 2.6);
+          ctx.save();
+          ctx.translate(iconX, iconY);
+          ctx.rotate(time * 0.8);
+          ctx.beginPath();
+          ctx.moveTo(0, -4.8);
+          ctx.lineTo(1.2, -1.2);
+          ctx.lineTo(4.8, 0);
+          ctx.lineTo(1.2, 1.2);
+          ctx.lineTo(0, 4.8);
+          ctx.lineTo(-1.2, 1.2);
+          ctx.lineTo(-4.8, 0);
+          ctx.lineTo(-1.2, -1.2);
+          ctx.closePath();
+          ctx.globalAlpha = 0.55 + sparkPulse * 0.45;
+          ctx.fill();
+          ctx.restore();
+          ctx.globalAlpha = 1;
+        }
+
+        if (module.kind === 'rows') {
+          fitText(module.label, x + 23, iconY, width - 28, 6.5, 600, MONO, figRgba(FIG_WHITE, 0.7));
+        } else if (module.kind === 'ai') {
+          fitText(module.label, x + 21, iconY, 20, 6.5, 600, MONO, figRgba(FIG_WHITE, 0.7));
+          for (let dotIndex = 0; dotIndex < 3; dotIndex += 1) {
+            const dotPulse = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(time * 4 - dotIndex * 0.9));
+            ctx.fillStyle = figRgba(FIG_MAGENTA, dotPulse);
+            ctx.beginPath();
+            ctx.arc(x + 33 + dotIndex * 4, iconY, 1.1, 0, TAU);
+            ctx.fill();
+          }
+        } else {
+          fitText(module.label, x + 23, iconY, width - 28, 6.5, 600, MONO, figRgba(FIG_WHITE, 0.7));
+        }
+      });
+    }
+
+    function drawCard(time) {
+      const market = currentMarket(time);
+      const pulse = 0.5 + 0.5 * Math.sin(time * 0.65);
+      const body = ctx.createLinearGradient(CARD.x, CARD.y, CARD.x, CARD.y + CARD.h);
+      body.addColorStop(0, 'rgba(21, 24, 38, 0.96)');
+      body.addColorStop(0.52, 'rgba(11, 14, 25, 0.97)');
+      body.addColorStop(1, 'rgba(7, 10, 19, 0.98)');
+      roundedPath(CARD.x, CARD.y, CARD.w, CARD.h, 18);
+      ctx.fillStyle = body;
+      ctx.fill();
+      ctx.strokeStyle = figRgba(FIG_LAV, 0.22 + pulse * 0.06);
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      const topLine = ctx.createLinearGradient(CARD.x, CARD.y, CARD.x + CARD.w, CARD.y);
+      topLine.addColorStop(0, figRgba(FIG_LAV, 0));
+      topLine.addColorStop(0.42, figRgba(FIG_WHITE, 0.22));
+      topLine.addColorStop(1, figRgba(FIG_CYAN, 0));
+      ctx.strokeStyle = topLine;
+      ctx.beginPath();
+      ctx.moveTo(CARD.x + 20, CARD.y + 0.5);
+      ctx.lineTo(CARD.x + CARD.w - 20, CARD.y + 0.5);
+      ctx.stroke();
+
+      const logoX = CARD.x + 18;
+      const logoY = CARD.y + 16;
+      ctx.strokeStyle = figRgba(FIG_LAV, 0.72);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(logoX, logoY, 5.2, 0, TAU);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(logoX, logoY, 2.2, 0, TAU);
+      ctx.stroke();
+      fitText('EXCHANGE', CARD.x + 30, logoY, 88, 6.2, 600, MONO, figRgba(FIG_WHITE, 0.66));
+
+      const livePulse = 0.5 + 0.5 * Math.sin(time * 4.2);
+      ctx.fillStyle = figRgba(FIG_CYAN, 0.4 + livePulse * 0.55);
+      ctx.beginPath();
+      ctx.arc(CARD.x + CARD.w - 43, logoY, 1.6, 0, TAU);
+      ctx.fill();
+      fitText('LIVE', CARD.x + CARD.w - 12, logoY, 24, 5.8, 600, MONO, figRgba(FIG_CYAN, 0.78), 'right');
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.055)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(INNER.left, CARD.y + 28);
+      ctx.lineTo(INNER.right, CARD.y + 28);
+      ctx.stroke();
+
+      drawChart(time);
+      drawAmount(time);
+      drawFee(time, market);
+      drawModules(time, market);
+    }
+
+    function drawOnboard(time) {
+      const pulse = 0.5 + 0.5 * Math.sin(time * 0.9 + onboard.phase);
+      roundedPath(onboard.x, onboard.y, onboard.w, onboard.h, 12);
+      ctx.fillStyle = 'rgba(7, 10, 19, 0.76)';
+      ctx.fill();
+      ctx.strokeStyle = figRgba(onboard.accent, 0.2 + pulse * 0.08);
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      drawChipIcon('onboarding', onboard.x + 22, onboard.y + onboard.h * 0.5, onboard.accent, time, onboard.phase, 13);
+      fitText('ONBOARDING', onboard.x + 42, onboard.y + 14, 90, 7.8, 700, SANS, figRgba(FIG_WHITE, 0.88));
+      fitText('JS / CSS MOTION', onboard.x + 42, onboard.y + 26, 90, 6.2, 500, MONO, figRgba(onboard.accent, 0.62));
+
+      const active = Math.floor(time * 1.5) % 3;
+      for (let index = 0; index < 3; index += 1) {
+        const dotX = onboard.x + onboard.w - 29 + index * 7;
+        const dotY = onboard.y + onboard.h * 0.5;
+        const isActive = index === active;
+        const dotPulse = isActive ? 0.65 + 0.35 * Math.sin(time * 5) : 0.25;
+        ctx.fillStyle = figRgba(isActive ? FIG_WHITE : onboard.accent, dotPulse);
+        ctx.beginPath();
+        ctx.arc(dotX, dotY, isActive ? 1.7 : 1.2, 0, TAU);
+        ctx.fill();
+      }
+    }
+
+    function drawDevice(kind, x, y, active, time) {
+      const accent = active ? FIG_CYAN : FIG_WHITE;
+      const alpha = active ? 0.9 : 0.34;
+      if (active) {
+        const pulse = 0.5 + 0.5 * Math.sin(time * 2.4);
+        const glow = ctx.createRadialGradient(x, y, 0, x, y, 26);
+        glow.addColorStop(0, figRgba(FIG_CYAN, 0.1 + pulse * 0.06));
+        glow.addColorStop(1, figRgba(FIG_CYAN, 0));
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(x, y, 26, 0, TAU);
+        ctx.fill();
+      }
+      ctx.strokeStyle = figRgba(accent, alpha);
+      ctx.lineWidth = active ? 1.2 : 1;
+      if (kind === 'desktop') {
+        roundedPath(x - 11, y - 8, 22, 13, 2.4);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x, y + 5);
+        ctx.lineTo(x, y + 8);
+        ctx.moveTo(x - 5, y + 8);
+        ctx.lineTo(x + 5, y + 8);
+        ctx.stroke();
+      } else if (kind === 'tablet') {
+        roundedPath(x - 7, y - 10, 14, 20, 2.4);
+        ctx.stroke();
+        ctx.fillStyle = figRgba(accent, alpha * 0.7);
+        ctx.beginPath();
+        ctx.arc(x, y + 6.5, 1, 0, TAU);
+        ctx.fill();
+      } else {
+        roundedPath(x - 5, y - 10, 10, 20, 2.4);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x - 2, y - 7);
+        ctx.lineTo(x + 2, y - 7);
+        ctx.stroke();
+        ctx.fillStyle = figRgba(accent, alpha * 0.7);
+        ctx.beginPath();
+        ctx.arc(x, y + 7, 0.9, 0, TAU);
+        ctx.fill();
+      }
+    }
+
+    function drawDevices(time) {
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `500 6px ${MONO}`;
+      ctx.fillStyle = figRgba(FIG_WHITE, 0.3);
+      ctx.fillText('RESPONSIVE · 360 / 768 / 1440', 320, 354);
+
+      const active = Math.floor(time / 1.9) % devices.length;
+      devices.forEach((device, index) => {
+        drawDevice(device.kind, device.x, 372, index === active, time);
+        fitText(
+          device.label,
+          device.x,
+          393,
+          52,
+          6.3,
+          600,
+          MONO,
+          figRgba(index === active ? FIG_WHITE : FIG_WHITE, index === active ? 0.78 : 0.28),
+          'center'
+        );
+        if (index === active) {
+          const pulse = 0.4 + 0.4 * Math.sin(time * 2.8);
+          ctx.fillStyle = figRgba(FIG_CYAN, pulse);
+          ctx.fillRect(device.x - 8, 403, 16, 1);
+        }
+      });
+    }
+
+    function draw(time) {
+      resize();
+      const width = state.width;
+      const height = state.height;
+      if (width < 2 || height < 2) return;
+
+      ctx.clearRect(0, 0, width, height);
+      const ambient = ctx.createRadialGradient(
+        width * 0.54,
+        height * 0.48,
+        0,
+        width * 0.54,
+        height * 0.48,
+        Math.max(width, height) * 0.72
+      );
+      ambient.addColorStop(0, 'rgba(188, 164, 255, 0.075)');
+      ambient.addColorStop(0.48, 'rgba(111, 231, 242, 0.02)');
+      ambient.addColorStop(1, 'rgba(0, 3, 14, 0)');
+      ctx.fillStyle = ambient;
+      ctx.fillRect(0, 0, width, height);
+
+      const scale = Math.min(width / DW, height / DH);
+      const offsetX = (width - DW * scale) * 0.5;
+      const offsetY = (height - DH * scale) * 0.5;
+      ctx.save();
+      ctx.translate(offsetX, offsetY);
+      ctx.scale(scale, scale);
+      ctx.textBaseline = 'middle';
+
+      drawBackdrop(time);
+
+      const placed = chips.map((chip) => ({ ...chip, y: chipY(chip, time) }));
+      const links = placed.map((chip) => ({
+        x1: chip.side === 'left' ? chip.x + chip.w : chip.x,
+        y1: chip.y + chip.h * 0.5,
+        x2: chip.side === 'left' ? CARD.x : CARD.x + CARD.w,
+        y2: chip.y + chip.h * 0.5,
+        accent: chip.accent,
+        phase: chip.phase,
+      }));
+      links.push({
+        x1: 320,
+        y1: onboard.y + onboard.h,
+        x2: 320,
+        y2: CARD.y,
+        accent: onboard.accent,
+        phase: 1.4,
+        vertical: true,
+      });
+      links.push({
+        x1: 320,
+        y1: CARD.y + CARD.h,
+        x2: 320,
+        y2: 350,
+        accent: FIG_CYAN,
+        phase: 2.9,
+        vertical: true,
+      });
+      links.forEach((link) => drawLink(link, time));
+
+      drawCardGlow(time);
+      drawCard(time);
+      placed.forEach((chip) => drawChip(chip, time));
+      drawOnboard(time);
+      drawDevices(time);
+
+      ctx.restore();
+    }
+
+    registerAnimation('fig32', host, draw, { staticTime: 6.2 });
+  }
 
   function initTeamAnimation() {
     const host = $('[data-figure-body="22"]');
@@ -8060,6 +9019,7 @@ const pinNoteScreenshot = `${basePath}/images/pin-note-demo.png`;
     initSupportAnimation();
     initMediaAnimation();
     initLanguageAnimation();
+    initProductAnimation();
     initTeamAnimation();
     initSignalsAnimation();
     initMechanicsAnimation();
