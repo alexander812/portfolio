@@ -1,4 +1,5 @@
 import type { Locale, LegalSection } from '../i18n';
+import { portfolioChatUrl } from '../config/site';
 
 type Section = { title: string; paragraphs: string[]; links?: { label: string; href: string }[] };
 type Document = { title: string; lead: string; sections: Section[] };
@@ -20,7 +21,7 @@ export const legalCopy: Record<Locale, LegalCopy> = {
   "ru": {
     "navigation": "Документы сайта",
     "back": "Вернуться к портфолио",
-    "updated": "Редакция от 1 декабря 2026 года",
+    "updated": portfolioChatUrl ? "Редакция от 15 декабря 2026 года" : "Редакция от 1 декабря 2026 года",
     "email": "По вопросам персональных данных",
     "address": "Почтовый адрес для обращений",
     "owner": "Владелец сайта",
@@ -69,7 +70,7 @@ export const legalCopy: Record<Locale, LegalCopy> = {
           {
             "title": "Переписка",
             "paragraphs": [
-              "Для связи на сайте размещена обычная ссылка на @cflorum_portfolio_bot. Она открывает внешний сервис Telegram. Полей для ввода имени, контакта или сообщения на сайте нет; сайт не загружает Telegram-виджет или Turnstile и не отправляет обращения через Cloudflare Worker.",
+              "Для связи на сайте размещена обычная ссылка на @cflorum_portfolio_bot. Она открывает внешний сервис Telegram. Ссылка открывается после перехода посетителя.",
               "После начала взаимодействия с ботом Telegram может предоставить ему ваш Telegram ID, имя, фамилию и username при наличии, а также сообщения и вложения, которые вы решите отправить. Эти данные используются для рассмотрения обращения, ответа и обсуждения предложенной работы или проекта. Условия обработки самим Telegram определяет его политика.",
               "Можно также написать напрямую на email ниже. Ссылка открывает вашу почтовую программу и не отправляет письмо автоматически. Имя, адрес отправителя, текст и вложения поступят владельцу через почтовые сервисы.",
               "Основанием для ответа и обсуждения могут служить необходимые действия для заключения или исполнения договора с вами либо законный интерес в ответе на обращение, когда он применим и совместим с вашими правами. Если конкретная обработка требует согласия, оно должно быть получено отдельно. Один переход по ссылке не является общим согласием на обработку для любых целей.",
@@ -86,6 +87,15 @@ export const legalCopy: Record<Locale, LegalCopy> = {
               }
             ]
           },
+          ...(portfolioChatUrl ? [{
+            title: "Чат-ассистент",
+            paragraphs: [
+              "При открытии чата FreakHosting обслуживает соединение с сервером агента. Сервер использует IP-адрес для ограничения частоты запросов и cookie для восстановления сессии.",
+              "Для ответа или выбора темы сервер может отправить текст текущего сообщения в API DeepSeek. Распознанные email и имена пользователей Telegram обрабатываются на сервере чата. Вложения сохраняются на сервере FreakHosting. Для связи с Александром используйте email или Telegram.",
+              "История чата остаётся в памяти сервера до двух часов бездействия. Вложения старше двух часов удаляются при очередной очистке на сервере."
+            ],
+            links: [{ label: "Условия API DeepSeek", href: "https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html" }]
+          }] : []),
           {
             "title": "Получатели и международная обработка",
             "paragraphs": [
@@ -136,7 +146,8 @@ export const legalCopy: Record<Locale, LegalCopy> = {
           {
             "title": "Cookies и сторонние технологии",
             "paragraphs": [
-              "Код сайта не устанавливает cookies для рекламы или аналитики. Turnstile, Telegram-виджеты и другие встроенные средства связи не подключены. До вашего перехода по внешней ссылке сайт не обращается к Telegram для открытия чата.",
+              "Код сайта не устанавливает cookies для рекламы или аналитики. Telegram открывается по вашей ссылке.",
+              ...(portfolioChatUrl ? ["При открытии чата на сервере агента устанавливается cookie alexander_chat. Она хранит идентификатор, который восстанавливает переписку, и истекает через два часа после последнего запроса к чату. Удалить её можно в настройках браузера."] : []),
               "После перехода в Telegram или другой внешний ресурс его технологии и обработка регулируются правилами соответствующего сервиса. Инфраструктура GitHub Pages также обрабатывает технические сведения по своей политике.",
               "Сохранение явно выбранного языка служит запрошенной настройке интерфейса. Если на сайте появятся дополнительные технологии, требующие согласия или отказа по применимому закону, соответствующий выбор будет предоставлен до их использования."
             ]
@@ -168,7 +179,7 @@ export const legalCopy: Record<Locale, LegalCopy> = {
   "en": {
     "navigation": "Site documents",
     "back": "Back to the portfolio",
-    "updated": "Updated 1 December 2026",
+    "updated": portfolioChatUrl ? "Updated 15 December 2026" : "Updated 1 December 2026",
     "email": "Personal data enquiries",
     "address": "Postal address for enquiries",
     "owner": "Site owner",
@@ -217,7 +228,7 @@ export const legalCopy: Record<Locale, LegalCopy> = {
           {
             "title": "Correspondence",
             "paragraphs": [
-              "The site links directly to @cflorum_portfolio_bot in the external Telegram service. There are no website fields for a name, reply contact or message. The site does not embed a Telegram widget or Turnstile, or send enquiries through a Cloudflare Worker.",
+              "The site links directly to @cflorum_portfolio_bot in the external Telegram service. Telegram opens when you follow the link.",
               "Once you start interacting with the bot, Telegram may provide it with your Telegram ID, name, surname and username where present, along with the messages and attachments you choose to send. This information is used to review the enquiry, respond and discuss the proposed work or project. Telegram’s own processing is governed by its privacy policy.",
               "You can also email the address below directly. The link opens your email application without sending a message automatically. The sender name, address, message and attachments reach the owner through email services.",
               "Responding and discussing work may rely on necessary steps to enter into or perform a contract with you, or a legitimate interest in responding where applicable and compatible with your rights. Processing that requires consent must have it obtained separately. Merely following a link is not blanket consent for any processing purpose.",
@@ -234,6 +245,15 @@ export const legalCopy: Record<Locale, LegalCopy> = {
               }
             ]
           },
+          ...(portfolioChatUrl ? [{
+            title: "Chat assistant",
+            paragraphs: [
+              "When you open the chat, FreakHosting hosts the connection to the assistant. The server uses your IP address to limit request frequency and a cookie to resume your session.",
+              "The server may send the text of your current message to the DeepSeek API to answer a question or choose a topic. It handles recognised email addresses and Telegram usernames on the chat server. Attachments are stored on the FreakHosting server. Use email or Telegram to reach Aleksandr.",
+              "Chat history stays in server memory until two hours of inactivity. Attachments older than two hours are removed at the next server cleanup."
+            ],
+            links: [{ label: "DeepSeek API terms", href: "https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html" }]
+          }] : []),
           {
             "title": "Recipients and international processing",
             "paragraphs": [
@@ -284,7 +304,8 @@ export const legalCopy: Record<Locale, LegalCopy> = {
           {
             "title": "Cookies and third-party technologies",
             "paragraphs": [
-              "The site code does not set advertising or analytics cookies. It does not embed Turnstile, Telegram widgets or other contact services. The site does not contact Telegram to open a chat before you follow the external link.",
+              "The site code does not set advertising or analytics cookies. Telegram opens when you follow its link.",
+              ...(portfolioChatUrl ? ["When you open the chat, the assistant’s server sets the alexander_chat cookie. It holds a session identifier to resume your conversation and expires two hours after the last chat request. You can remove it in your browser settings."] : []),
               "Once you visit Telegram or another external resource, its technologies and processing are governed by its own rules. GitHub Pages infrastructure also processes technical information under its policy.",
               "The saved language supports the interface preference you explicitly request. If additional site technologies require consent or an opt-out under applicable law, that choice will be provided before they are used."
             ]

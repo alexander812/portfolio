@@ -15,6 +15,14 @@
     "backToAtlasStart": "Back to the start of the atlas",
     "noJsHint": "Enable JavaScript to explore the interactive atlas."
   },
+  "chat": {
+    "open": "Ask the assistant",
+    "title": "Aleksandr’s assistant",
+    "disclosure": "This chat can use DeepSeek to answer questions. Send only information you’re comfortable sharing.",
+    "loading": "Opening the chat…",
+    "unavailable": "The chat didn’t load.",
+    "openSeparately": "Open the chat in a new tab"
+  },
   "profile": {
     "name": "Aleksandr Smirnov",
     "label": "Profile",

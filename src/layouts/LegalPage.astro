@@ -4,7 +4,7 @@ import onestCyrillic from '../assets/fonts/onest-cyrillic.woff2?url';
 import LanguageSwitcher from '../components/LanguageSwitcher.astro';
 import LegalLinks from '../components/LegalLinks.astro';
 import LocalePreference from '../components/LocalePreference.astro';
-import { siteOwner } from '../config/site';
+import { portfolioChatUrl, siteOwner } from '../config/site';
 import { legalCopy } from '../data/legal';
 import { basePath, defaultLocale, legalPath, localePath, locales, type LegalSection, type LocaleProps } from '../i18n';
 
@@ -65,7 +65,7 @@ const url = (language: Props['locale']) => new URL(legalPath(language, section),
         <LanguageSwitcher locale={locale} section={section} />
       </header>
       <main id="main">
-        <p class="date"><time datetime="2026-12-01">{copy.updated}</time></p>
+        <p class="date"><time datetime={portfolioChatUrl ? "2026-12-15" : "2026-12-01"}>{copy.updated}</time></p>
         <h1>{document.title}</h1>
         <p class="lead">{document.lead}</p>
         <section class="owner" aria-labelledby="owner-title">

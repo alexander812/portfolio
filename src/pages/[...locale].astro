@@ -7,6 +7,7 @@ import HomeSky from '../components/HomeSky.astro';
 import HomeStage from '../components/HomeStage.astro';
 import ProgressRail from '../components/ProgressRail.astro';
 import HomeLayout from '../layouts/HomeLayout.astro';
+import ChatDialog from '../components/ChatDialog.astro';
 import ContactDialog from '../components/ContactDialog.astro';
 import { defaultLocale, getMessages, locales } from '../i18n';
 
@@ -31,6 +32,7 @@ const { locale } = Astro.props;
   <HomeMenu locale={locale} />
   <HomeNojsFallback locale={locale} />
   <ContactDialog locale={locale} />
+  <ChatDialog locale={locale} />
 
   <div id="scrollSpacer" aria-hidden="true"></div>
 

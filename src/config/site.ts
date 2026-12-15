@@ -1,4 +1,6 @@
 // Only public operator information belongs here. Do not add credentials.
+export const portfolioChatUrl = import.meta.env.PUBLIC_CHAT_URL?.trim();
+
 export const siteOwner = {
   name: {
     en: import.meta.env.SITE_OPERATOR_NAME_EN || 'Aleksandr Smirnov',
