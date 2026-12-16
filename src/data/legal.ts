@@ -21,7 +21,7 @@ export const legalCopy: Record<Locale, LegalCopy> = {
   "ru": {
     "navigation": "Документы сайта",
     "back": "Вернуться к портфолио",
-    "updated": portfolioChatUrl ? "Редакция от 15 декабря 2026 года" : "Редакция от 1 декабря 2026 года",
+    "updated": portfolioChatUrl ? "Редакция от 16 декабря 2026 года" : "Редакция от 1 декабря 2026 года",
     "email": "По вопросам персональных данных",
     "address": "Почтовый адрес для обращений",
     "owner": "Владелец сайта",
@@ -90,8 +90,8 @@ export const legalCopy: Record<Locale, LegalCopy> = {
           ...(portfolioChatUrl ? [{
             title: "Чат-ассистент",
             paragraphs: [
-              "При открытии чата FreakHosting обслуживает соединение с сервером агента. Сервер использует IP-адрес для ограничения частоты запросов и cookie для восстановления сессии.",
-              "Для ответа или выбора темы сервер может отправить текст текущего сообщения в API DeepSeek. Распознанные email и имена пользователей Telegram обрабатываются на сервере чата. Вложения сохраняются на сервере FreakHosting. Для связи с Александром используйте email или Telegram.",
+              "При открытии чата netcup обслуживает соединение с сервером агента. Сервер использует IP-адрес для ограничения частоты запросов и cookie для восстановления сессии.",
+              "Для ответа или выбора темы сервер может отправить текст текущего сообщения в API DeepSeek. Распознанные email и имена пользователей Telegram обрабатываются на сервере чата. Вложения сохраняются на сервере netcup. Для связи с Александром используйте email или Telegram.",
               "История чата остаётся в памяти сервера до двух часов бездействия. Вложения старше двух часов удаляются при очередной очистке на сервере."
             ],
             links: [{ label: "Условия API DeepSeek", href: "https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html" }]
@@ -179,7 +179,7 @@ export const legalCopy: Record<Locale, LegalCopy> = {
   "en": {
     "navigation": "Site documents",
     "back": "Back to the portfolio",
-    "updated": portfolioChatUrl ? "Updated 15 December 2026" : "Updated 1 December 2026",
+    "updated": portfolioChatUrl ? "Updated 16 December 2026" : "Updated 1 December 2026",
     "email": "Personal data enquiries",
     "address": "Postal address for enquiries",
     "owner": "Site owner",
@@ -248,8 +248,8 @@ export const legalCopy: Record<Locale, LegalCopy> = {
           ...(portfolioChatUrl ? [{
             title: "Chat assistant",
             paragraphs: [
-              "When you open the chat, FreakHosting hosts the connection to the assistant. The server uses your IP address to limit request frequency and a cookie to resume your session.",
-              "The server may send the text of your current message to the DeepSeek API to answer a question or choose a topic. It handles recognised email addresses and Telegram usernames on the chat server. Attachments are stored on the FreakHosting server. Use email or Telegram to reach Aleksandr.",
+              "When you open the chat, netcup hosts the connection to the assistant. The server uses your IP address to limit request frequency and a cookie to resume your session.",
+              "The server may send the text of your current message to the DeepSeek API to answer a question or choose a topic. It handles recognised email addresses and Telegram usernames on the chat server. Attachments are stored on the netcup server. Use email or Telegram to reach Aleksandr.",
               "Chat history stays in server memory until two hours of inactivity. Attachments older than two hours are removed at the next server cleanup."
             ],
             links: [{ label: "DeepSeek API terms", href: "https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html" }]
