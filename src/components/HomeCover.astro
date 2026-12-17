@@ -1,11 +1,12 @@
 ---
-import { portfolioChatUrl } from '../config/site';
+import { portfolioChatUrl, portfolioTelegramBot } from '../config/site';
 import { formatMessage, getMessages, type LocaleProps } from '../i18n';
 
 type Props = LocaleProps;
 
 const { locale } = Astro.props;
 const { cover, atlas, chat } = getMessages(locale);
+const telegramUrl = portfolioTelegramBot ? `https://t.me/${portfolioTelegramBot}?start=portfolio_${locale}` : undefined;
 ---
 
 <div class="stop stop-cover" data-cover="intro" data-index="0" role="group" aria-label={cover.introLabel}>
@@ -28,6 +29,9 @@ const { cover, atlas, chat } = getMessages(locale);
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 16 3 19V7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H7Z"/><path d="M8 9h8m-8 3h5"/></svg>
               {chat.open}
             </button>
+          )}
+          {telegramUrl && (
+            <a class="contact-cover-btn" href={telegramUrl}>{chat.openTelegram} <span aria-hidden="true">↗</span></a>
           )}
           <span class="secondary-note"><span class="scroll-line" aria-hidden="true"></span>{cover.scroll}</span>
         </div>

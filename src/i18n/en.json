@@ -17,6 +17,7 @@
   },
   "chat": {
     "open": "Ask the assistant",
+    "openTelegram": "Open in Telegram",
     "title": "Aleksandr’s assistant",
     "disclosure": "This chat can use DeepSeek to answer questions. Send only information you’re comfortable sharing.",
     "loading": "Opening the chat…",

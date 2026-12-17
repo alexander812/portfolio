@@ -48,6 +48,7 @@ jobs:
           SITE_OPERATOR_POSTAL_ADDRESS: ${{ vars.SITE_OPERATOR_POSTAL_ADDRESS }}
           SITE_CONTACT_EMAIL: ${{ vars.SITE_CONTACT_EMAIL }}
           PUBLIC_CHAT_URL: ${{ vars.PUBLIC_CHAT_URL }}
+          PUBLIC_TELEGRAM_BOT: ${{ vars.PUBLIC_TELEGRAM_BOT }}
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5

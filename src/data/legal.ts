@@ -1,5 +1,5 @@
 import type { Locale, LegalSection } from '../i18n';
-import { portfolioChatUrl } from '../config/site';
+import { portfolioChatUrl, portfolioTelegramBot } from '../config/site';
 
 type Section = { title: string; paragraphs: string[]; links?: { label: string; href: string }[] };
 type Document = { title: string; lead: string; sections: Section[] };
@@ -91,8 +91,9 @@ export const legalCopy: Record<Locale, LegalCopy> = {
             title: "Чат-ассистент",
             paragraphs: [
               "При открытии чата netcup обслуживает соединение с сервером агента. Сервер использует IP-адрес для ограничения частоты запросов и cookie для восстановления сессии.",
-              "Для ответа или выбора темы сервер может отправить текст текущего сообщения в API DeepSeek. Распознанные email и имена пользователей Telegram обрабатываются на сервере чата. Вложения сохраняются на сервере netcup. Для связи с Александром используйте email или Telegram.",
-              "История чата остаётся в памяти сервера до двух часов бездействия. Вложения старше двух часов удаляются при очередной очистке на сервере."
+              "Для ответа или выбора темы сервер может отправить текст текущего сообщения в API DeepSeek. Распознанные email и имена пользователей Telegram обрабатываются на сервере чата. Файлы веб-чата могут сохраняться на сервере netcup. Для связи с Александром используйте email или Telegram.",
+              "История чата остаётся в памяти сервера до двух часов бездействия. Вложения старше двух часов удаляются при очередной очистке на сервере.",
+              ...(portfolioTelegramBot ? ["В Telegram-боте сервер использует ID личного чата для сессии и ограничения частоты запросов. История сессии хранится на сервере до двух часов бездействия. После подтверждения сводка заявки, выбранный контакт и последнее вложение поступают Александру в личный чат Telegram. В веб-чате вложение отправляется Александру в Telegram только при выборе этой опции. При сбое доставки файл сохраняется на сервере netcup."] : [])
             ],
             links: [{ label: "Условия API DeepSeek", href: "https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html" }]
           }] : []),
@@ -249,8 +250,9 @@ export const legalCopy: Record<Locale, LegalCopy> = {
             title: "Chat assistant",
             paragraphs: [
               "When you open the chat, netcup hosts the connection to the assistant. The server uses your IP address to limit request frequency and a cookie to resume your session.",
-              "The server may send the text of your current message to the DeepSeek API to answer a question or choose a topic. It handles recognised email addresses and Telegram usernames on the chat server. Attachments are stored on the netcup server. Use email or Telegram to reach Aleksandr.",
-              "Chat history stays in server memory until two hours of inactivity. Attachments older than two hours are removed at the next server cleanup."
+              "The server may send the text of your current message to the DeepSeek API to answer a question or choose a topic. It handles recognised email addresses and Telegram usernames on the chat server. Web chat files may be stored on the netcup server. Use email or Telegram to reach Aleksandr.",
+              "Chat history stays in server memory until two hours of inactivity. Attachments older than two hours are removed at the next server cleanup.",
+              ...(portfolioTelegramBot ? ["In the Telegram bot, the server uses your private chat ID to maintain your session and limit request frequency. The server keeps session history until two hours of inactivity. When you confirm submission, the enquiry summary, selected contact and latest attachment are sent to Aleksandr in a private Telegram chat. The web chat sends an attachment to Aleksandr in Telegram only if you select that option. If delivery fails, the file is stored on the netcup server."] : [])
             ],
             links: [{ label: "DeepSeek API terms", href: "https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html" }]
           }] : []),
