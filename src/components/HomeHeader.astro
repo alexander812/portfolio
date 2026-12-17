@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import portrait from '../assets/aleksandr-smirnov.jpg';
+import { portfolioChatUrl, siteOwner } from '../config/site';
 import { getMessages, type LocaleProps } from '../i18n';
 import LanguageSwitcher from './LanguageSwitcher.astro';
 import ResumeDownload from './ResumeDownload.astro';
@@ -26,7 +27,11 @@ const { site, profile, navigation } = getMessages(locale);
     <span class="atlas-caption">{site.atlasCaption}</span>
     <LanguageSwitcher locale={locale} />
     <ResumeDownload locale={locale} />
-    <button class="contact-trigger" type="button" data-open-contact aria-label={site.contact} aria-haspopup="dialog" aria-controls="contactDialog"><span class="contact-trigger-label">{site.contact}</span><span aria-hidden="true">↗</span></button>
+    <button class="contact-trigger" type="button" aria-label={site.contact} aria-haspopup="dialog"
+      aria-controls={portfolioChatUrl ? 'chatDialog' : 'contactDialog'}
+      data-open-chat={portfolioChatUrl ? '' : undefined} data-open-contact={portfolioChatUrl ? undefined : ''}>
+      <span class="contact-trigger-label">{site.contact}</span><span aria-hidden="true">↗</span>
+    </button>
     <button class="menu-trigger" id="menuBtn" type="button" aria-label={navigation.chapters} aria-haspopup="dialog" aria-expanded="false" aria-controls="menuModal">
       <span class="menu-glyph" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
       <span class="menu-trigger-label">{navigation.chapters}</span>
@@ -65,13 +70,20 @@ const { site, profile, navigation } = getMessages(locale);
           <dt>{profile.residenceLabel}</dt>
           <dd>{profile.residence}</dd>
         </div>
-        {profile.aiTools.map(({ label, names }) => (
-          <div>
-            <dt>{label}</dt>
-            <dd>{names.join(', ')}</dd>
-          </div>
-        ))}
+        <div>
+          <dt>{profile.contacts}</dt>
+          <dd class="profile-contacts">
+            <a href={`mailto:${siteOwner.email}`}>{siteOwner.email}</a>
+            <a href={siteOwner.telegramUrl} target="_blank" rel="noopener noreferrer">Telegram ↗</a>
+          </dd>
+        </div>
       </dl>
     </figcaption>
   </figure>
 </dialog>
+
+<style>
+  .profile-contacts { display: grid; min-width: 0; gap: .45rem; }
+  .profile-contacts a { color: var(--lav-bright); text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere; }
+  .profile-contacts a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+</style>

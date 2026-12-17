@@ -1,16 +1,19 @@
-const trigger = document.querySelector<HTMLButtonElement>('#chatOpen');
+const triggers = document.querySelectorAll<HTMLButtonElement>('[data-open-chat]');
 const dialog = document.querySelector<HTMLDialogElement>('#chatDialog');
 const close = document.querySelector<HTMLButtonElement>('#chatClose');
 const frame = document.querySelector<HTMLIFrameElement>('#chatFrame');
 const status = document.querySelector<HTMLElement>('#chatStatus');
 const separate = document.querySelector<HTMLAnchorElement>('#chatSeparate');
 
-if (trigger && dialog?.dataset.url && close && frame && status && separate) {
+if (triggers.length && dialog?.dataset.url && close && frame && status && separate) {
   const url = new URL(dialog.dataset.url);
   let timeout: number | undefined;
   let failed = false;
+  let lastTrigger: HTMLButtonElement | undefined;
 
-  trigger.addEventListener('click', () => {
+  const open = (trigger: HTMLButtonElement) => {
+    if (dialog.open) return;
+    lastTrigger = trigger;
     dialog.showModal();
     if (frame.hasAttribute('src') && !failed) return;
 
@@ -23,7 +26,8 @@ if (trigger && dialog?.dataset.url && close && frame && status && separate) {
       status.textContent = dialog.dataset.unavailable ?? '';
       separate.hidden = false;
     }, 12_000);
-  });
+  };
+  triggers.forEach((trigger) => trigger.addEventListener('click', () => open(trigger)));
 
   window.addEventListener('message', (event) => {
     if (event.origin !== url.origin || event.source !== frame.contentWindow) return;
@@ -39,7 +43,7 @@ if (trigger && dialog?.dataset.url && close && frame && status && separate) {
   dialog.addEventListener('click', (event) => {
     if (event.target === dialog) dialog.close();
   });
-  dialog.addEventListener('close', () => trigger.focus({ preventScroll: true }));
+  dialog.addEventListener('close', () => lastTrigger?.focus({ preventScroll: true }));
 }
 
 export {};

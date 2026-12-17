@@ -36,6 +36,7 @@
     "birthplace": "Leningrad",
     "residenceLabel": "Place of residence",
     "residence": "Saint Petersburg",
+    "contacts": "Contact",
     "aiTools": [
       {
         "label": "AI development tools",
